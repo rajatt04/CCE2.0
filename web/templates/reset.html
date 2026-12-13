@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Set a new password — CCE 2.0{% endblock %}
+{% block description %}Choose a new password for your CCE 2.0 account.{% endblock %}
+
+{% block content %}
+<section class="login-section">
+  <div class="login-card">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">lock_reset</span>
+      Account recovery
+    </span>
+    <h1>Set a new password</h1>
+    <p>Choose a new password with at least 6 characters.</p>
+
+    {% if error %}
+    <p class="login-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if valid %}
+    <form class="login-form" method="post" action="/reset-password">
+      <input type="hidden" name="token" value="{{ token }}">
+      <label class="login-field">
+        <span>New password</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+          <input type="password" id="reset-password" name="new_password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+          <button class="password-toggle" type="button" data-toggle-password="reset-password" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
+        </span>
+      </label>
+      <label class="login-field">
+        <span>Confirm new password</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+          <input type="password" id="reset-confirm" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Repeat your password">
+          <button class="password-toggle" type="button" data-toggle-password="reset-confirm" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
+        </span>
+      </label>
+      <button class="btn filled large wide" type="submit">
+        <span class="material-symbols-rounded" aria-hidden="true">lock_reset</span>
+        Update password
+      </button>
+    </form>
+    {% endif %}
+
+    <p class="auth-switch"><a href="/forgot-password">Request a new reset link</a> · <a href="/login">Back to sign in</a></p>
+  </div>
+</section>
+{% endblock %}

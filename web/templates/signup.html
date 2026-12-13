@@ -60,7 +60,10 @@
         <span>Password *</span>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">lock</span>
-          <input type="password" name="password" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+          <input type="password" id="signup-password" name="password" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+          <button class="password-toggle" type="button" data-toggle-password="signup-password" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
         </span>
       </label>
 
@@ -68,7 +71,10 @@
         <span>Confirm password *</span>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">lock</span>
-          <input type="password" name="confirm_password" required autocomplete="new-password" minlength="6" placeholder="Repeat your password">
+          <input type="password" id="signup-confirm" name="confirm_password" required autocomplete="new-password" minlength="6" placeholder="Repeat your password">
+          <button class="password-toggle" type="button" data-toggle-password="signup-confirm" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
         </span>
       </label>
 

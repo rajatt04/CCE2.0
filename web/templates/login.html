@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Sign In — CCE 2.0 mock tests{% endblock %}
-{% block description %}Sign in to access the CCE 2.0 paper library.{% endblock %}
+{% block description %}Sign in to access CCE 2.0 random mock tests.{% endblock %}
 
 {% block content %}
 <section class="login-section">
@@ -10,8 +10,11 @@
       Members only
     </span>
     <h1>Sign in</h1>
-    <p>Use your email and password to open the paper library. After signing in you will be taken straight to the papers.</p>
+    <p>Use your email and password to start your random mock tests.</p>
 
+    {% if notice %}
+    <p class="login-notice" role="status">{{ notice }}</p>
+    {% endif %}
     {% if error %}
     <p class="login-error" role="alert">{{ error }}</p>
     {% endif %}
@@ -24,13 +27,19 @@
           <input type="email" name="email" required autocomplete="username" placeholder="you@example.com">
         </span>
       </label>
-      <label class="login-field">
-        <span>Password</span>
+      <div class="login-field">
+        <div class="field-head">
+          <label for="login-password">Password</label>
+          <a class="forgot-link" href="/forgot-password">Forgot password?</a>
+        </div>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">lock</span>
-          <input type="password" name="password" required autocomplete="current-password" placeholder="Your password">
+          <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Your password">
+          <button class="password-toggle" type="button" data-toggle-password="login-password" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
         </span>
-      </label>
+      </div>
       <button class="btn filled large wide" type="submit">
         <span class="material-symbols-rounded" aria-hidden="true">login</span>
         Sign In

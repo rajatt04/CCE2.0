@@ -19,8 +19,10 @@ import hmac
 import os
 import re
 import secrets
+import smtplib
 import time
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote_plus, unquote, urlsplit, urlunsplit
@@ -280,6 +282,68 @@ def record_event(request: Request, email: str, event: str, success: bool) -> Non
         pass
 
 
+def password_resets_col() -> Collection:
+    return db()["password_resets"]
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _valid_reset_doc(token: str) -> dict[str, Any] | None:
+    if not token:
+        return None
+    try:
+        doc = password_resets_col().find_one({"token_hash": _hash_token(token)})
+    except Exception:
+        return None
+    if not doc or doc.get("used"):
+        return None
+    expires = doc.get("expires_at")
+    if expires is None:
+        return None
+    if getattr(expires, "tzinfo", None) is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if expires <= datetime.now(timezone.utc):
+        return None
+    return doc
+
+
+def send_reset_email(to_email: str, reset_url: str) -> bool:
+    """Send a reset link when SMTP_* env vars are configured.
+
+    Without SMTP config the token is still stored (single-use, 30-min expiry)
+    but no email leaves the server. Returns True when a message was sent.
+    """
+    host = os.environ.get("SMTP_HOST") or _env.get("SMTP_HOST", "")
+    if not host:
+        return False
+    user = os.environ.get("SMTP_USER") or _env.get("SMTP_USER", "")
+    password = os.environ.get("SMTP_PASSWORD") or _env.get("SMTP_PASSWORD", "")
+    sender = os.environ.get("SMTP_FROM") or _env.get("SMTP_FROM", "") or user
+    port = int(os.environ.get("SMTP_PORT") or _env.get("SMTP_PORT", "587"))
+    message = EmailMessage()
+    message["Subject"] = "CCE 2.0 — Reset your password"
+    message["From"] = sender
+    message["To"] = to_email
+    message.set_content(
+        "Hi,\n\n"
+        "We received a request to reset your CCE 2.0 password. "
+        "Open the link below within 30 minutes to choose a new password:\n\n"
+        f"{reset_url}\n\n"
+        "If you did not ask for this, you can ignore this email — "
+        "your password will not change.\n\n"
+        "— CCE 2.0\n"
+    )
+    with smtplib.SMTP(host, port, timeout=15) as server:
+        if (os.environ.get("SMTP_TLS") or _env.get("SMTP_TLS", "1")) != "0":
+            server.starttls()
+        if user:
+            server.login(user, password)
+        server.send_message(message)
+    return True
+
+
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
@@ -496,6 +560,11 @@ def mock_test_page(request: Request):
     )
 
 
+LOGIN_NOTICES = {
+    "password_reset": "Your password has been updated. Sign in with your new password.",
+}
+
+
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
     if get_current_user(request):
@@ -503,7 +572,12 @@ def login_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="login.html",
-        context={"active_page": "", "current_user": None, "error": None},
+        context={
+            "active_page": "login",
+            "current_user": None,
+            "error": None,
+            "notice": LOGIN_NOTICES.get(request.query_params.get("notice", "")),
+        },
     )
 
 
@@ -519,9 +593,10 @@ async def login_submit(request: Request):
             request=request,
             name="login.html",
             context={
-                "active_page": "",
+                "active_page": "login",
                 "current_user": None,
                 "error": "Invalid email or password. Please try again.",
+                "notice": None,
             },
             status_code=401,
         )
@@ -536,6 +611,119 @@ async def login_submit(request: Request):
         samesite="lax",
     )
     return response
+
+
+@app.get("/forgot-password", response_class=HTMLResponse)
+def forgot_password_page(request: Request):
+    if get_current_user(request):
+        return RedirectResponse("/papers", status_code=302)
+    return templates.TemplateResponse(
+        request=request,
+        name="forgot.html",
+        context={"active_page": "login", "current_user": None, "sent": False},
+    )
+
+
+@app.post("/forgot-password")
+async def forgot_password_submit(request: Request):
+    form = parse_qs((await request.body()).decode("utf-8"))
+    email = form.get("email", [""])[0].strip().lower()
+    user = None
+    try:
+        candidate = users_col().find_one({"email": email})
+        if candidate and candidate.get("status") != "disabled":
+            user = candidate
+    except Exception:
+        user = None
+    if user:
+        token = secrets.token_urlsafe(32)
+        now = datetime.now(timezone.utc)
+        try:
+            password_resets_col().delete_many({"email": email})
+            password_resets_col().insert_one(
+                {
+                    "email": email,
+                    "token_hash": _hash_token(token),
+                    "expires_at": now + timedelta(minutes=30),
+                    "created_at": now,
+                    "used": False,
+                }
+            )
+            reset_url = str(request.url_for("reset_password_page")) + "?token=" + quote_plus(token)
+            await run_in_threadpool(send_reset_email, email, reset_url)
+        except Exception:
+            pass
+    record_event(request, email, "password_reset_requested", bool(user))
+    # Generic response either way so accounts cannot be enumerated.
+    return templates.TemplateResponse(
+        request=request,
+        name="forgot.html",
+        context={"active_page": "login", "current_user": None, "sent": True},
+    )
+
+
+@app.get("/reset-password", response_class=HTMLResponse)
+def reset_password_page(request: Request):
+    if get_current_user(request):
+        return RedirectResponse("/papers", status_code=302)
+    token = request.query_params.get("token", "")
+    valid = _valid_reset_doc(token) is not None
+    return templates.TemplateResponse(
+        request=request,
+        name="reset.html",
+        context={
+            "active_page": "login",
+            "current_user": None,
+            "token": token,
+            "valid": valid,
+            "error": None if valid else "This reset link is invalid or has expired. Request a new one below.",
+        },
+    )
+
+
+@app.post("/reset-password")
+async def reset_password_submit(request: Request):
+    form = parse_qs((await request.body()).decode("utf-8"))
+    token = form.get("token", [""])[0]
+    new_password = form.get("new_password", [""])[0]
+    confirm_password = form.get("confirm_password", [""])[0]
+    doc = _valid_reset_doc(token)
+
+    def render(error: str, valid: bool, status_code: int = 400):
+        return templates.TemplateResponse(
+            request=request,
+            name="reset.html",
+            context={
+                "active_page": "login",
+                "current_user": None,
+                "token": token,
+                "valid": valid,
+                "error": error,
+            },
+            status_code=status_code,
+        )
+
+    if not doc:
+        return render("This reset link is invalid or has expired. Request a new one from the sign-in page.", False)
+    if len(new_password) < 6:
+        return render("Your new password must be at least 6 characters.", True)
+    if new_password != confirm_password:
+        return render("The two passwords do not match.", True)
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", new_password.encode("utf-8"), salt, 600_000).hex()
+    try:
+        users_col().update_one(
+            {"email": doc["email"]},
+            {"$set": {"salt": salt.hex(), "password_hash": digest, "iterations": 600_000,
+                      "updated_at": datetime.now(timezone.utc).isoformat()}},
+        )
+        password_resets_col().update_one(
+            {"_id": doc["_id"]}, {"$set": {"used": True, "used_at": datetime.now(timezone.utc)}}
+        )
+    except Exception:
+        return render("Something went wrong. Please try again in a moment.", True)
+    record_event(request, doc["email"], "password_reset", True)
+    return RedirectResponse("/login?notice=password_reset", status_code=303)
 
 
 # Domains offered in the sign-up email chooser.

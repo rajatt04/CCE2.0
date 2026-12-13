@@ -125,6 +125,24 @@
     }
   });
 
+  // Password visibility toggles (eye buttons on login / signup / reset).
+  document.querySelectorAll("[data-toggle-password]").forEach(function (button) {
+    button.addEventListener("click", function (event) {
+      event.preventDefault();
+      var input = document.getElementById(button.dataset.togglePassword);
+      if (!input) return;
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-pressed", String(show));
+      var label = show ? "Hide password" : "Show password";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      var icon = button.querySelector(".material-symbols-rounded");
+      if (icon) icon.textContent = show ? "visibility_off" : "visibility";
+      input.focus();
+    });
+  });
+
   paintSettings();
 
   var snackbar = document.getElementById("snackbar");
