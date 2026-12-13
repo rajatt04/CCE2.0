@@ -956,6 +956,25 @@ def profile_page(request: Request):
         "image_upload_failed": "Profile picture could not be uploaded. Please try again.",
         "image_not_configured": "Profile picture upload is not configured on the server yet (Cloudinary credentials missing).",
     }
+    stats = {"mocks_taken": 0, "best_score_display": "", "best_rank": None}
+    try:
+        ranked = list(
+            attempts_col()
+            .find({}, {"_id": 0, "email": 1, "score": 1, "total": 1})
+            .sort([("score", -1), ("accuracy", -1), ("submitted_at", 1)])
+            .limit(500)
+        )
+        mine = [a for a in ranked if a.get("email") == current["email"]]
+        stats["mocks_taken"] = len(mine)
+        if mine:
+            best = mine[0]
+            stats["best_score_display"] = f"{best.get('score')} / {best.get('total')}"
+            for position, attempt in enumerate(ranked, start=1):
+                if attempt.get("email") == current["email"]:
+                    stats["best_rank"] = position
+                    break
+    except Exception:
+        pass
     return templates.TemplateResponse(
         request=request,
         name="profile.html",
@@ -963,7 +982,8 @@ def profile_page(request: Request):
             "active_page": "",
             "current_user": current,
             "profile": user or current,
-            "member_since": format_time((user or {}).get("created_at")),
+            "member_since": format_date_and_time((user or {}).get("created_at"))[0],
+            "stats": stats,
             "notice": notices.get(request.query_params.get("notice", "")),
             "error": errors.get(request.query_params.get("error", "")),
         },

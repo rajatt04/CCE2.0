@@ -3506,6 +3506,90 @@ kbd {
   line-height: 1.15;
 }
 
+/* Form left, Your Stats right — fills the card's wide right side */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 28px;
+  align-items: start;
+}
+
+.profile-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profile-divider::before,
+.profile-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--md-sys-color-outline-variant);
+}
+
+.profile-stats {
+  padding: 20px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.profile-stats h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.profile-stats h2 .material-symbols-rounded {
+  font-size: 21px;
+  color: var(--md-sys-color-primary);
+}
+
+.stat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--md-sys-color-outline-variant);
+  font-size: 14px;
+}
+
+.stat-row > span {
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 600;
+}
+
+.stat-row > strong {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.profile-stats-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.profile-stats-note a {
+  color: var(--md-sys-color-primary);
+  font-weight: 800;
+}
+
+@media (max-width: 920px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 .profile-card h2 {
   margin: 38px 0 6px;
   font-size: 22px;

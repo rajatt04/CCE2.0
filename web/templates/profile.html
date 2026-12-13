@@ -40,6 +40,7 @@
     <p class="login-error" role="alert">{{ error }}</p>
     {% endif %}
 
+    <div class="profile-layout">
     <form class="login-form profile-form" method="post" action="/profile/update">
       <label class="login-field">
         <span>Name</span>
@@ -48,18 +49,25 @@
           <input type="text" name="name" value="{{ profile.name }}" maxlength="60" required>
         </span>
       </label>
+      <div class="profile-divider" role="separator"><span>Change password</span></div>
       <div class="login-field">
         <span>New password</span>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">key</span>
-          <input type="password" name="new_password" autocomplete="new-password" minlength="6" placeholder="Leave blank to keep it">
+          <input type="password" id="profile-new-password" name="new_password" autocomplete="new-password" minlength="6" placeholder="Leave blank to keep it">
+          <button class="password-toggle" type="button" data-toggle-password="profile-new-password" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
         </span>
       </div>
       <div class="login-field">
         <span>Confirm new password</span>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">key</span>
-          <input type="password" name="confirm_password" autocomplete="new-password" minlength="6">
+          <input type="password" id="profile-confirm-password" name="confirm_password" autocomplete="new-password" minlength="6" placeholder="Repeat new password">
+          <button class="password-toggle" type="button" data-toggle-password="profile-confirm-password" aria-pressed="false" aria-label="Show password" title="Show password">
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+          </button>
         </span>
       </div>
       <button class="btn filled" type="submit">
@@ -67,6 +75,15 @@
         Update Profile
       </button>
     </form>
+
+    <aside class="profile-stats" aria-label="Your stats">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your Stats</h2>
+      <div class="stat-row"><span>Mocks taken</span><strong>{{ stats.mocks_taken }}</strong></div>
+      <div class="stat-row"><span>Best score</span><strong>{% if stats.best_score_display %}{{ stats.best_score_display }}{% else %}—{% endif %}</strong></div>
+      <div class="stat-row"><span>Best rank</span><strong>{% if stats.best_rank %}#{{ stats.best_rank }}{% else %}—{% endif %}</strong></div>
+      <p class="profile-stats-note"><a href="/ranking">View full ranking</a></p>
+    </aside>
+    </div>
 
   </div>
 </section>
