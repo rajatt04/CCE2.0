@@ -9,9 +9,22 @@
       <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
       Your profile
     </span>
-    {% if profile.profile_image_url %}
-    <img class="profile-avatar" src="{{ profile.profile_image_url }}" alt="Profile picture of {{ profile.name }}" width="88" height="88">
-    {% endif %}
+    <form method="post" action="/profile/image" enctype="multipart/form-data" id="profile-image-form">
+      <div class="avatar-picker profile-avatar-picker">
+        <div class="avatar-circle">
+          {% if profile.profile_image_url %}
+          <img class="avatar-preview" src="{{ profile.profile_image_url }}" alt="Profile picture of {{ profile.name }}">
+          {% else %}
+          <span class="material-symbols-rounded avatar-default-icon" aria-hidden="true">account_circle</span>
+          {% endif %}
+        </div>
+        <button type="button" class="avatar-edit-btn" id="profile-edit-btn" aria-label="Change profile picture" title="Change profile picture">
+          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+        </button>
+        <input type="file" name="profile_image" id="profile-image-input" accept="image/png,image/jpeg,image/webp" required hidden>
+      </div>
+    </form>
+
     <h1>{{ profile.name }}</h1>
     <p class="profile-email">{{ profile.email }}</p>
     <p class="profile-meta">Member since {{ member_since }}</p>
@@ -33,16 +46,6 @@
         </span>
       </label>
       <button class="btn tonal" type="submit">Update name</button>
-    </form>
-
-    <h2>Profile picture</h2>
-    <p class="profile-note">Upload a PNG, JPG or WebP picture (up to 2 MB). It is stored on Cloudinary and shown in the header and here.</p>
-    <form class="login-form profile-form" method="post" action="/profile/image" enctype="multipart/form-data">
-      <label class="upload-field">
-        <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
-        <input type="file" name="profile_image" accept="image/png,image/jpeg,image/webp" required>
-      </label>
-      <button class="btn tonal" type="submit">Upload picture</button>
     </form>
 
     <h2>Update password</h2>
@@ -99,4 +102,22 @@
     {% endif %}
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.getElementById("profile-image-input");
+    var editBtn = document.getElementById("profile-edit-btn");
+    var form = document.getElementById("profile-image-form");
+    editBtn.addEventListener("click", function () {
+      input.click();
+    });
+    input.addEventListener("change", function () {
+      if (input.files && input.files[0]) {
+        form.submit();
+      }
+    });
+  })();
+</script>
 {% endblock %}

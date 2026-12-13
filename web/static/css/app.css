@@ -3031,6 +3031,10 @@ a.exam-badge {
   font-size: 19px;
 }
 
+.profile-avatar-picker {
+  margin: 0 0 16px;
+}
+
 @media (max-width: 560px) {
   .email-domain-field {
     flex-wrap: wrap;
