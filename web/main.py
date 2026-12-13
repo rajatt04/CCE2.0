@@ -382,6 +382,24 @@ def test_page(request: Request, number: int):
             "duration_seconds": DURATION_SECONDS,
             "active_page": "papers",
             "current_user": get_current_user(request),
+            "is_mock": False,
+        },
+    )
+
+
+@app.get("/mock", response_class=HTMLResponse)
+def mock_test_page(request: Request):
+    if not get_current_user(request):
+        return RedirectResponse("/login", status_code=302)
+    return templates.TemplateResponse(
+        request=request,
+        name="test.html",
+        context={
+            "paper": {"paper": "Random Mock", "total_questions": 150, "total_marks": 150},
+            "duration_seconds": DURATION_SECONDS,
+            "active_page": "papers",
+            "current_user": get_current_user(request),
+            "is_mock": True,
         },
     )
 
@@ -979,6 +997,165 @@ def submit_paper(number: int, payload: SubmitPayload, request: Request):
 
     return {
         "paper": number,
+        "elapsedSeconds": payload.elapsed_seconds,
+        "result": {**totals, "sections": sections},
+        "review": review,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Random mock test: 150 questions drawn section-wise in Tier-1 weightage
+# ---------------------------------------------------------------------------
+
+MOCK_BLUEPRINT = [
+    {"name": "English", "marks": 15, "question_count": 15},
+    {"name": "Gujarati", "marks": 15, "question_count": 15},
+    {"name": "General Awareness and Current Affairs", "marks": 30, "question_count": 30},
+    {"name": "Quantitative Aptitude", "marks": 30, "question_count": 30},
+    {"name": "Reasoning", "marks": 60, "question_count": 60},
+]
+
+
+class MockSubmitPayload(BaseModel):
+    answers: dict[str, int] = Field(default_factory=dict)
+    marked: list[str] = Field(default_factory=list)
+    elapsed_seconds: int | None = None
+    question_ids: list[str] = Field(default_factory=list)
+
+
+def _score_questions(questions: list[dict[str, Any]], answers: dict[str, int]):
+    """Score fetched question docs (same rules as paper submit)."""
+    review: dict[str, dict[str, Any]] = {}
+    sections: list[dict[str, Any]] = []
+    section_index: dict[str, dict[str, Any]] = {}
+    totals = {"score": 0, "total": 0, "attempted": 0, "correct": 0, "wrong": 0, "unattempted": 0}
+
+    for question in questions:
+        qid = question["question_id"]
+        section_name = question.get("section") or "Other"
+        if section_name not in section_index:
+            entry = {
+                "name": section_name,
+                "total": 0,
+                "correct": 0,
+                "wrong": 0,
+                "unattempted": 0,
+                "score": 0,
+            }
+            section_index[section_name] = entry
+            sections.append(entry)
+        section = section_index[section_name]
+
+        scored = (
+            question.get("status") == "active"
+            and isinstance(question.get("answer_index"), int)
+        )
+        chosen_raw = answers.get(qid)
+        chosen = chosen_raw if isinstance(chosen_raw, int) and 0 <= chosen_raw <= 3 else None
+
+        if not scored:
+            review[qid] = {"scored": False, "correct": None, "chosen": chosen}
+            continue
+
+        correct = question["answer_index"]
+        totals["total"] += 1
+        section["total"] += 1
+        if chosen is None:
+            totals["unattempted"] += 1
+            section["unattempted"] += 1
+        else:
+            totals["attempted"] += 1
+            if chosen == correct:
+                totals["correct"] += 1
+                totals["score"] += 1
+                section["correct"] += 1
+                section["score"] += 1
+            else:
+                totals["wrong"] += 1
+                section["wrong"] += 1
+        review[qid] = {"scored": True, "correct": correct, "chosen": chosen}
+
+    totals["accuracy"] = (
+        round(totals["correct"] * 100 / totals["attempted"], 1) if totals["attempted"] else 0.0
+    )
+    return review, sections, totals
+
+
+def _save_attempt(request: Request, paper_label: Any, totals: dict[str, Any], elapsed_seconds: Any) -> None:
+    current = get_current_user(request)
+    if not current:
+        return
+    try:
+        attempts_col().insert_one(
+            {
+                "email": current["email"],
+                "name": current["name"],
+                "paper": paper_label,
+                "score": totals["score"],
+                "total": totals["total"],
+                "correct": totals["correct"],
+                "wrong": totals["wrong"],
+                "unattempted": totals["unattempted"],
+                "accuracy": totals["accuracy"],
+                "elapsed_seconds": elapsed_seconds,
+                "submitted_at": datetime.now(timezone.utc),
+            }
+        )
+    except Exception:
+        pass
+
+
+@app.get("/api/mock")
+def api_mock():
+    projection = {"_id": 0}
+    for field in ANSWER_FIELDS:
+        projection[field] = 0
+
+    sections = []
+    total = 0
+    for spec in MOCK_BLUEPRINT:
+        docs = list(
+            questions_col().aggregate(
+                [
+                    {"$match": {"section": spec["name"], "status": "active"}},
+                    {"$sample": {"size": spec["question_count"]}},
+                    {"$project": projection},
+                ]
+            )
+        )
+        total += len(docs)
+        sections.append(
+            {
+                "name": spec["name"],
+                "marks": spec["marks"],
+                "question_count": len(docs),
+                "questions": docs,
+            }
+        )
+
+    return {
+        "paper": "random",
+        "mock": True,
+        "exam": "GSSSB CCE Tier-1 — Random Mock",
+        "languages": ["en", "gu"],
+        "totalQuestions": total,
+        "activeQuestions": total,
+        "ignoredQuestions": 0,
+        "durationSeconds": DURATION_SECONDS,
+        "sections": sections,
+    }
+
+
+@app.post("/api/mock/submit")
+def submit_mock(payload: MockSubmitPayload, request: Request):
+    ids = list(dict.fromkeys(payload.question_ids or list(payload.answers.keys())))
+    if not ids:
+        raise HTTPException(status_code=400, detail="No questions to score.")
+    questions = list(questions_col().find({"question_id": {"$in": ids}}))
+    review, sections, totals = _score_questions(questions, payload.answers)
+    _save_attempt(request, "Random", totals, payload.elapsed_seconds)
+    return {
+        "paper": "random",
         "elapsedSeconds": payload.elapsed_seconds,
         "result": {**totals, "sections": sections},
         "review": review,

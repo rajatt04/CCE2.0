@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paper {{ paper.paper }} — CCE 2.0 mock test</title>
-  <meta name="description" content="Timed bilingual mock test for GSSSB CCE Tier-1, Paper {{ paper.paper }} — 150 questions with instant section-wise results.">
+  <title>{% if is_mock %}Random Mock Test{% else %}Paper {{ paper.paper }}{% endif %} — CCE 2.0 mock test</title>
+  <meta name="description" content="Timed bilingual mock test for GSSSB CCE Tier-1 — {% if is_mock %}random 150 questions in syllabus weightage{% else %}Paper {{ paper.paper }} — 150 questions{% endif %} with instant section-wise results.">
   <meta name="theme-color" content="#C9EECF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#04140B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/static/favicon.svg?v=3" type="image/svg+xml">
@@ -22,7 +22,7 @@
     })();
   </script>
 </head>
-<body class="test-page" data-paper="{{ paper.paper }}">
+<body class="test-page" data-paper="{{ paper.paper }}" data-mock="{% if is_mock %}1{% else %}0{% endif %}">
 
 <a class="skip-link" href="#question-stem">Skip to question</a>
 <div class="test-progress" aria-hidden="true"><span id="test-progress-bar"></span></div>
@@ -37,7 +37,7 @@
   </a>
 
   <div class="test-title">
-    <strong>Paper {{ paper.paper }}</strong>
+    <strong>{% if is_mock %}Random Mock Test{% else %}Paper {{ paper.paper }}{% endif %}</strong>
     <span>{{ paper.total_questions }} questions · {{ paper.total_marks }} marks</span>
   </div>
 
@@ -66,7 +66,7 @@
 
 <div class="loading-state" id="loading-state">
   <span class="spinner" aria-hidden="true"></span>
-  <p>Loading Paper {{ paper.paper }}…</p>
+  <p>Loading {% if is_mock %}random mock test{% else %}Paper {{ paper.paper }}{% endif %}…</p>
 </div>
 
 <div class="error-state" id="error-state" hidden>
@@ -155,12 +155,12 @@
     </div>
     <div class="result-copy">
       <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span> Test complete</span>
-      <h1 id="result-headline">Paper {{ paper.paper }} submitted</h1>
+      <h1 id="result-headline">{% if is_mock %}Random Mock submitted{% else %}Paper {{ paper.paper }} submitted{% endif %}</h1>
       <p id="result-subline">Here is how you performed across sections.</p>
       <div class="result-actions">
-        <a class="btn filled" href="/papers"><span class="material-symbols-rounded" aria-hidden="true">library_books</span> More papers</a>
+        <a class="btn filled" href="/papers"><span class="material-symbols-rounded" aria-hidden="true">library_books</span> {% if is_mock %}New random mock{% else %}More papers{% endif %}</a>
         <button class="btn outlined" type="button" id="retake">
-          <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span> Retake this paper
+          <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span> {% if is_mock %}New random mock{% else %}Retake this paper{% endif %}
         </button>
         <a class="btn text" href="/">Home</a>
       </div>
@@ -201,6 +201,6 @@
 <div class="scrim" id="palette-scrim" hidden></div>
 
 <script src="/static/js/app.js" defer></script>
-<script src="/static/js/test.js?v=2" defer></script>
+<script src="/static/js/test.js?v=3" defer></script>
 </body>
 </html>

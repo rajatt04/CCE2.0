@@ -3,8 +3,11 @@
   "use strict";
 
   var body = document.body;
+  var isMock = body.dataset.mock === "1";
   var paperNumber = Number(body.dataset.paper || 0);
-  if (!paperNumber) return;
+  if (!isMock && !paperNumber) return;
+  var paperLabel = isMock ? "Random Mock" : "Paper " + paperNumber;
+  var apiBase = isMock ? "/api/mock" : "/api/papers/" + paperNumber;
 
   var el = {
     loading: document.getElementById("loading-state"),
@@ -518,10 +521,11 @@
     var payload = {
       answers: state.answers,
       marked: Object.keys(state.marked),
-      elapsed_seconds: Math.max(0, (state.paper.durationSeconds || 0) - state.remaining)
+      elapsed_seconds: Math.max(0, (state.paper.durationSeconds || 0) - state.remaining),
+      question_ids: state.questions.map(function (q) { return q.question_id; })
     };
 
-    fetch("/api/papers/" + paperNumber + "/submit", {
+    fetch(apiBase + "/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload)
@@ -551,7 +555,7 @@
 
     el.shell.hidden = true;
     el.result.hidden = false;
-    document.title = "Paper " + paperNumber + " result — CCE 2.0";
+    document.title = paperLabel + " result — CCE 2.0";
     if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 
     el.resultScore.textContent = String(result.score);
@@ -561,11 +565,11 @@
     var percentage = result.total ? (result.correct * 100) / result.total : 0;
     el.scoreRing.style.setProperty("--pct", String(Math.round(percentage)));
 
-    var headline = "Paper " + paperNumber + " submitted";
+    var headline = paperLabel + " submitted";
     var scorePercentage = result.total ? (result.score * 100) / result.total : 0;
-    if (scorePercentage >= 60) headline = "Excellent work on Paper " + paperNumber;
-    else if (scorePercentage >= 35) headline = "Good effort on Paper " + paperNumber;
-    else if (result.attempted > 0) headline = "Keep practising — Paper " + paperNumber + " done";
+    if (scorePercentage >= 60) headline = "Excellent work on " + paperLabel;
+    else if (scorePercentage >= 35) headline = "Good effort on " + paperLabel;
+    else if (result.attempted > 0) headline = "Keep practising — " + paperLabel + " done";
     el.resultHeadline.textContent = headline;
     el.resultSubline.textContent =
       "You scored " + result.score + " out of " + result.total + " · " +
@@ -831,7 +835,7 @@
   function boot() {
     paintLangToggle();
 
-    fetch("/api/papers/" + paperNumber, { headers: { Accept: "application/json" } })
+    fetch(apiBase, { headers: { Accept: "application/json" } })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.json();

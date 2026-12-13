@@ -3064,6 +3064,30 @@ a.exam-badge {
   vertical-align: middle;
 }
 
+/* Random mock landing (Papers page) */
+.mock-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.mock-start-bottom {
+  margin-top: 34px;
+}
+
+.mock-blueprint-card {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.mock-rules {
+  max-width: 680px;
+  margin: 30px auto 0;
+}
+
 @media (max-width: 560px) {
   .email-domain-field {
     flex-wrap: wrap;

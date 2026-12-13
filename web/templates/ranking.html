@@ -35,7 +35,7 @@
           <tr{% if a.is_mine %} class="is-mine"{% endif %}>
             <td>{% if a.profile_image_url %}<img class="avatar-img ranking-photo-img" src="{{ a.profile_image_url }}" alt="" width="34" height="34">{% else %}<span class="material-symbols-rounded ranking-default-icon" aria-hidden="true">account_circle</span>{% endif %}</td>
             <td>{{ a.name }}</td>
-            <td>Paper {{ a.paper }}</td>
+            <td>{% if a.paper == "Random" %}Random Mock{% else %}Paper {{ a.paper }}{% endif %}</td>
             <td><strong>{{ a.score }} / {{ a.total }}</strong></td>
             <td>{{ a.correct }}</td>
             <td>{{ a.wrong }}</td>
