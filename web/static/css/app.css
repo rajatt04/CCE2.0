@@ -3035,6 +3035,12 @@ a.exam-badge {
   margin: 0 0 16px;
 }
 
+.ranking-student {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 560px) {
   .email-domain-field {
     flex-wrap: wrap;

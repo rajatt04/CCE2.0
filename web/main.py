@@ -756,7 +756,19 @@ def ranking_page(request: Request):
         )
     except Exception:
         attempts = []
+    # Join profile pictures from users so the ranking shows each student's photo.
+    image_by_email: dict[str, str] = {}
+    if attempts:
+        try:
+            emails = sorted({a.get("email") for a in attempts if a.get("email")})
+            for user in users_col().find(
+                {"email": {"$in": emails}}, {"_id": 0, "email": 1, "profile_image_url": 1}
+            ):
+                image_by_email[user["email"]] = user.get("profile_image_url") or ""
+        except Exception:
+            image_by_email = {}
     for attempt in attempts:
+        attempt["profile_image_url"] = image_by_email.get(attempt.get("email") or "", "")
         attempt["time_display"] = format_time(attempt.get("submitted_at"))
         attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
         attempt["is_mine"] = attempt.get("email") == current["email"]
