@@ -447,7 +447,7 @@ def privacy_page(request: Request):
 def settings_page(request: Request):
     maintainer = {
         "name": "Piyush Makwana",
-        "email": "kotlindevslife@gmail.com",
+        "email": "in34surat@ecgc.in",
         "profile_image_url": "",
     }
     try:
