@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Teko:wght@500;600;700&family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Volkhov:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="/static/css/app.css?v=6">
+  <link rel="stylesheet" href="/static/css/app.css?v=7">
   <script>
     (function () {
       try {
@@ -78,7 +78,17 @@
         <button class="icon-button" type="button" id="settings-toggle" aria-label="Settings" aria-expanded="false" aria-haspopup="dialog">
           <span class="material-symbols-rounded" aria-hidden="true">settings</span>
         </button>
-        <div class="settings-panel" id="settings-panel" hidden role="dialog" aria-label="Appearance settings">
+        <div class="settings-overlay" id="settings-panel" hidden>
+          <div class="settings-dialog" role="dialog" aria-modal="true" aria-label="Appearance settings">
+            <div class="settings-dialog-head">
+              <div>
+                <h2>Appearance</h2>
+                <p>Dark mode aur design theme select karo — <span class="settings-current" id="current-design-name">Official</span> abhi selected hai. Har design ka real color + font preview neeche diya hai, click karte hi poori site usi me badal jayegi.</p>
+              </div>
+              <button class="icon-button" type="button" id="settings-close" aria-label="Close settings">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              </button>
+            </div>
           <div class="settings-row">
             <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span> Dark mode</span>
             <div class="segmented settings-segmented" role="group" aria-label="Theme mode">
@@ -86,16 +96,89 @@
               <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
             </div>
           </div>
-          <div class="settings-row settings-row-col">
-            <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">palette</span> Design <span class="settings-current" id="current-design-name">Official</span></span>
-            <div class="palette-swatches" role="group" aria-label="Design theme">
-              <button type="button" class="palette-swatch" data-set-design="official" style="--swatch:#0f7a4a" aria-label="Official design" title="Official — CCE Green (Nunito)"></button>
-              <button type="button" class="palette-swatch" data-set-design="britney" style="--swatch:#7a5c2e" aria-label="Britney and Isenheim design" title="Britney + Isenheim"></button>
-              <button type="button" class="palette-swatch" data-set-design="montserrat" style="--swatch:#55662a" aria-label="Montserrat and Fira Sans design" title="Montserrat + Fira Sans"></button>
-              <button type="button" class="palette-swatch" data-set-design="pretendard" style="--swatch:#0a84ff" aria-label="Pretendard design" title="Pretendard"></button>
-              <button type="button" class="palette-swatch" data-set-design="teko" style="--swatch:#b4522f" aria-label="Teko and Ubuntu design" title="Teko + Ubuntu"></button>
-              <button type="button" class="palette-swatch" data-set-design="volkhov" style="--swatch:#b91c1c" aria-label="Volkhov and Schibsted Grotesk design" title="Volkhov + Schibsted Grotesk"></button>
-            </div>
+          <div class="design-grid" role="group" aria-label="Design themes">
+            <button type="button" class="design-card" data-set-design="official" aria-pressed="true">
+              <span class="design-preview" style="--preview-bg:#c9eecf;--preview-accent:#0f7a4a;--preview-text:#062b19;--preview-heading:'Nunito','Noto Sans Gujarati',sans-serif;--preview-body:'Nunito Sans','Noto Sans Gujarati',sans-serif">
+                <span class="design-preview-heading">Heading Aa</span>
+                <span class="design-preview-body">Body text · buttons · labels · footer</span>
+              </span>
+              <span class="design-meta">
+                <strong>Official — CCE Green</strong>
+                <span>Nunito headings · Nunito Sans body</span>
+                <span class="design-dots"><i style="--dot:#c9eecf"></i><i style="--dot:#0f7a4a"></i><i style="--dot:#062b19"></i></span>
+              </span>
+              <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
+            </button>
+            <button type="button" class="design-card" data-set-design="britney" aria-pressed="false">
+              <span class="design-preview" style="--preview-bg:#eadfcb;--preview-accent:#7a5c2e;--preview-text:#1d1812;--preview-heading:'Britney','Playfair Display',serif;--preview-body:'Isenheim','EB Garamond',serif">
+                <span class="design-preview-heading">Heading Aa</span>
+                <span class="design-preview-body">Body text · buttons · labels · footer</span>
+              </span>
+              <span class="design-meta">
+                <strong>Britney + Isenheim</strong>
+                <span>Britney headings · Isenheim serif body</span>
+                <span class="design-dots"><i style="--dot:#eadfcb"></i><i style="--dot:#7a5c2e"></i><i style="--dot:#1d1812"></i></span>
+              </span>
+              <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
+            </button>
+            <button type="button" class="design-card" data-set-design="montserrat" aria-pressed="false">
+              <span class="design-preview" style="--preview-bg:#d3ddb0;--preview-accent:#55662a;--preview-text:#1c2210;--preview-heading:'Montserrat','Noto Sans Gujarati',sans-serif;--preview-body:'Fira Sans','Noto Sans Gujarati',sans-serif">
+                <span class="design-preview-heading">Heading Aa</span>
+                <span class="design-preview-body">Body text · buttons · labels · footer</span>
+              </span>
+              <span class="design-meta">
+                <strong>Montserrat + Fira Sans</strong>
+                <span>Montserrat headings · Fira Sans body</span>
+                <span class="design-dots"><i style="--dot:#d3ddb0"></i><i style="--dot:#55662a"></i><i style="--dot:#1c2210"></i></span>
+              </span>
+              <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
+            </button>
+            <button type="button" class="design-card" data-set-design="pretendard" aria-pressed="false">
+              <span class="design-preview" style="--preview-bg:#e8f2ff;--preview-accent:#0a84ff;--preview-text:#101214;--preview-heading:'Pretendard','Noto Sans Gujarati',sans-serif;--preview-body:'Pretendard','Noto Sans Gujarati',sans-serif">
+                <span class="design-preview-heading">Heading Aa</span>
+                <span class="design-preview-body">Body text · buttons · labels · footer</span>
+              </span>
+              <span class="design-meta">
+                <strong>Pretendard</strong>
+                <span>Pretendard headings · Pretendard body</span>
+                <span class="design-dots"><i style="--dot:#e8f2ff"></i><i style="--dot:#0a84ff"></i><i style="--dot:#101214"></i></span>
+              </span>
+              <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
+            </button>
+            <button type="button" class="design-card" data-set-design="teko" aria-pressed="false">
+              <span class="design-preview" style="--preview-bg:#fbeadd;--preview-accent:#b4522f;--preview-text:#401e0c;--preview-heading:'Teko','Noto Sans Gujarati',sans-serif;--preview-body:'Ubuntu','Noto Sans Gujarati',sans-serif">
+                <span class="design-preview-heading">Heading Aa</span>
+                <span class="design-preview-body">Body text · buttons · labels · footer</span>
+              </span>
+              <span class="design-meta">
+                <strong>Teko + Ubuntu</strong>
+                <span>Teko headings · Ubuntu body</span>
+                <span class="design-dots"><i style="--dot:#fbeadd"></i><i style="--dot:#b4522f"></i><i style="--dot:#401e0c"></i></span>
+              </span>
+              <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
+            </button>
+            <button type="button" class="design-card" data-set-design="volkhov" aria-pressed="false">
+              <span class="design-preview" style="--preview-bg:#ffffff;--preview-accent:#b91c1c;--preview-text:#111111;--preview-heading:'Volkhov','Noto Sans Gujarati',serif;--preview-body:'Schibsted Grotesk','Noto Sans Gujarati',sans-serif">
+                <span class="design-preview-heading">Heading Aa</span>
+                <span class="design-preview-body">Body text · buttons · labels · footer</span>
+              </span>
+              <span class="design-meta">
+                <strong>Volkhov + Schibsted Grotesk</strong>
+                <span>Volkhov serif headings · Schibsted Grotesk body</span>
+                <span class="design-dots"><i style="--dot:#ffffff"></i><i style="--dot:#b91c1c"></i><i style="--dot:#111111"></i></span>
+              </span>
+              <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
+            </button>
+          </div>
+
+          <a class="github-card" href="https://github.com/rajatt04/CCE2.0" target="_blank" rel="noopener">
+            <svg class="github-icon" width="26" height="26" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M56.7937 84.9688C44.4187 83.4688 35.7 74.5625 35.7 63.0313C35.7 58.3438 37.3875 53.2813 40.2 49.9063C38.9812 46.8125 39.1687 40.25 40.575 37.5313C44.325 37.0625 49.3875 39.0313 52.3875 41.75C55.95 40.625 59.7 40.0625 64.2937 40.0625C68.8875 40.0625 72.6375 40.625 76.0125 41.6563C78.9187 39.0313 84.075 37.0625 87.825 37.5313C89.1375 40.0625 89.325 46.625 88.1062 49.8125C91.1062 53.375 92.7 58.1563 92.7 63.0313C92.7 74.5625 83.9812 83.2813 71.4187 84.875C74.6062 86.9375 76.7625 91.4375 76.7625 96.5938L76.7625 106.344C76.7625 109.156 79.1062 110.75 81.9187 109.625C98.8875 103.156 112.2 86.1875 112.2 65.1875C112.2 38.6563 90.6375 17 64.1062 17C37.575 17 16.2 38.6562 16.2 65.1875C16.2 86 29.4187 103.25 47.2312 109.719C49.7625 110.656 52.2 108.969 52.2 106.438L52.2 98.9375C50.8875 99.5 49.2 99.875 47.7 99.875C41.5125 99.875 37.8562 96.5 35.2312 90.2188C34.2 87.6875 33.075 86.1875 30.9187 85.9063C29.7937 85.8125 29.4187 85.3438 29.4187 84.7813C29.4187 83.6563 31.2937 82.8125 33.1687 82.8125C35.8875 82.8125 38.2312 84.5 40.6687 87.9688C42.5437 90.6875 44.5125 91.9063 46.8562 91.9063C49.2 91.9063 50.7 91.0625 52.8562 88.9063C54.45 87.3125 55.6687 85.9063 56.7937 84.9688Z" fill="currentColor"/></svg>
+            <span class="github-text">
+              <strong>CCE 2.0 on GitHub</strong>
+              <span>github.com/rajatt04/CCE2.0 — source code, updates aur issues</span>
+            </span>
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+          </a>
           </div>
         </div>
       </div>
@@ -141,7 +224,7 @@
 
   <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 
-  <script src="/static/js/app.js?v=3" defer></script>
+  <script src="/static/js/app.js?v=4" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

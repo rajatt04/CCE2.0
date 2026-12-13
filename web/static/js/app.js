@@ -56,31 +56,32 @@
     });
   });
 
-  // Settings dropdown panel: toggle, outside-click close, Escape close.
+  // Settings dialog: open/close, overlay-click close, Escape close.
   var toggle = document.getElementById("settings-toggle");
-  var panel = document.getElementById("settings-panel");
-  if (toggle && panel) {
-    var wrap = toggle.closest(".settings-wrap") || panel.parentElement;
-
+  var overlay = document.getElementById("settings-panel");
+  var closeBtn = document.getElementById("settings-close");
+  if (toggle && overlay) {
     function closePanel() {
-      panel.hidden = true;
+      overlay.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
     }
 
     toggle.addEventListener("click", function () {
-      var opening = panel.hidden;
-      panel.hidden = !opening;
-      toggle.setAttribute("aria-expanded", String(opening));
+      overlay.hidden = !overlay.hidden;
+      toggle.setAttribute("aria-expanded", String(!overlay.hidden));
+      if (!overlay.hidden && closeBtn) closeBtn.focus();
     });
 
-    document.addEventListener("click", function (event) {
-      if (!panel.hidden && wrap && !wrap.contains(event.target)) {
-        closePanel();
-      }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closePanel);
+    }
+
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) closePanel();
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !panel.hidden) {
+      if (event.key === "Escape" && !overlay.hidden) {
         closePanel();
         toggle.focus();
       }
