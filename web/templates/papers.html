@@ -3,51 +3,80 @@
 {% block description %}Attempt a fresh random 150-question GSSSB CCE Tier-1 mock, drawn section-wise in exact syllabus weightage.{% endblock %}
 
 {% block content %}
-<section class="page-head">
-  <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">casino</span> Random Mock Test</span>
-  <h1>A fresh exam, every attempt</h1>
-  <p>No fixed papers to pick. Every mock draws <strong>150 random questions</strong> from the 6,000-question bank — section-wise, in exact Tier-1 weightage — just like the real exam hall.</p>
+<section class="mock-hero">
+  <div class="mock-hero-copy">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">casino</span> Random Mock Test</span>
+    <h1>A fresh exam, every attempt</h1>
+    <p>No fixed papers to pick. Har mock me poori 6,000-question bank se <strong>150 random questions</strong> section-wise draw hote hain — bilkul real exam hall jaisa.</p>
 
-  <div class="mock-start">
-    <a class="btn filled large" href="/mock">
-      <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
-      Start random mock test
-    </a>
-    <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">schedule</span> 2 hours</span>
-    <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">translate</span> English + ગુજરાતી</span>
-    <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">leaderboard</span> Score goes to Ranking</span>
-  </div>
-</section>
+    <div class="mock-hero-actions">
+      <a class="btn filled large" href="/mock">
+        <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+        Start random mock test
+      </a>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">translate</span> English + ગુજરાતી</span>
+    </div>
 
-<section class="section mock-blueprint-section">
-  <div class="section-head">
-    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span> Syllabus weightage</span>
-    <h2>Section-wise, jaisa paper me aata hai</h2>
-    <p>Questions are sampled randomly from the whole bank, but the section count always matches the official Tier-1 blueprint.</p>
+    <div class="mock-stats" aria-label="Mock test facts">
+      <div class="mock-stat"><strong>150</strong><span>Questions</span></div>
+      <div class="mock-stat"><strong>2 hrs</strong><span>Timer</span></div>
+      <div class="mock-stat"><strong>6,000+</strong><span>Question bank</span></div>
+    </div>
   </div>
 
   <div class="card blueprint-card mock-blueprint-card" aria-label="Random mock blueprint">
-    <div class="weight-row"><span class="weight-name">English</span><strong>15</strong><div class="meter"><span style="--value: 10%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15</strong><div class="meter"><span style="--value: 10%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">General Awareness &amp; Current Affairs</span><strong>30</strong><div class="meter"><span style="--value: 20%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30</strong><div class="meter"><span style="--value: 20%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60</strong><div class="meter"><span style="--value: 40%"></span></div></div>
+    <div class="mock-blueprint-head">
+      <h2>Tier-1 Blueprint</h2>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span> Section-wise</span>
+    </div>
+    <div class="weight-row"><span class="weight-name">English</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">General Awareness &amp; Current Affairs</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60<small>40%</small></strong><div class="meter"><span style="--value: 40%"></span></div></div>
     <div class="weight-total"><span>Total</span><strong>150 marks</strong></div>
+    <p class="mock-blueprint-note">Questions randomly draw hote hain, lekin har section ka count hamesha official blueprint jaisa hi rahega.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">fact_check</span> Exam features</span>
+    <h2>Real exam jaisa experience</h2>
+    <p>Timer, palette, bilingual toggle aur instant result — sab kuchh waisa hi jaisa exam hall me milega.</p>
   </div>
 
-  <ul class="check-list mock-rules">
-    <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Har attempt me naye random 150 questions — same paper dobara nahi milega</li>
-    <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> 2-hour timer, question palette, mark for review aur auto-submit</li>
-    <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> EN / ગુ toggle — bilingual questions kabhi bhi switch karo</li>
-    <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> +1 sahi jawab par, 0 galat par — koi negative marking nahi</li>
-    <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Submit karte hi section-wise result aur marks Ranking me judte hain</li>
-  </ul>
-
-  <div class="mock-start mock-start-bottom">
-    <a class="btn filled large" href="/mock">
-      <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
-      Start random mock test
-    </a>
+  <div class="feature-grid">
+    <article class="card feature-card">
+      <div class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">shuffle</span></div>
+      <h3>Har baar naye 150</h3>
+      <p>Har attempt me bank se random draw — same paper dobara nahi milega, practice hamesha fresh rahegi.</p>
+    </article>
+    <article class="card feature-card">
+      <div class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">timer</span></div>
+      <h3>2-hour timer + palette</h3>
+      <p>Live countdown, question palette, mark-for-review aur time khatam hone par auto-submit.</p>
+    </article>
+    <article class="card feature-card">
+      <div class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">translate</span></div>
+      <h3>Bilingual EN / ગુ</h3>
+      <p>Questions English ya Gujarati me kabhi bhi switch karo — toggle ek click me kaam karta hai.</p>
+    </article>
+    <article class="card feature-card">
+      <div class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">leaderboard</span></div>
+      <h3>Result + Ranking</h3>
+      <p>Submit karte hi section-wise result. +1 sahi jawab par, 0 galat par — koi negative marking nahi, marks Ranking me judte hain.</p>
+    </article>
   </div>
+
+  <section class="cta-band mock-cta">
+    <div>
+      <h2>Ready ho? Shuru karo apna mock.</h2>
+      <p>150 questions · 2 hours · bilkul real exam jaisa mahaul.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn filled large" href="/mock"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start random mock test</a>
+    </div>
+  </section>
 </section>
 {% endblock %}
