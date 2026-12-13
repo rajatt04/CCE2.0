@@ -3867,6 +3867,13 @@ a.exam-badge {
   display: none;
 }
 
+/* On the Sign In screen (and the forgot/reset flow, which shares the
+   auth-page class) the header Sign In link duplicates the card action,
+   so hide it. The header Create account button stays as-is. */
+.auth-page:not(.signup-page) .app-bar-actions .btn.text[href="/login"] {
+  display: none;
+}
+
 .signup-page .app-bar-actions .btn.text[href="/login"] {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
