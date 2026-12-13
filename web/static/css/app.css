@@ -791,17 +791,16 @@ button {
   display: inline-flex;
 }
 
-/* Big appearance dialog (gear icon opens a centred modal) */
-.settings-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: color-mix(in srgb, var(--md-sys-color-scrim) 55%, transparent);
-  backdrop-filter: blur(3px);
+/* Settings page (gear icon links to /settings) */
+.settings-page-section {
+  width: min(840px, 100%);
+  margin: 0 auto;
+  padding: 24px var(--gutter) 56px;
+}
+
+.settings-page-section .settings-dialog {
+  max-height: none;
+  overflow: visible;
 }
 
 .settings-dialog {
@@ -3684,5 +3683,107 @@ a.exam-badge {
 
   .domain-select {
     flex: 1 1 100%;
+  }
+}
+
+/* ==========================================================================
+   Mobile polish (all pages): no horizontal overflow, wrapping header,
+   touch-friendly controls, readable tables/cards on small screens.
+   ========================================================================== */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 760px) {
+  html {
+    scroll-padding-top: 128px;
+  }
+
+  .app-bar {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-bar-actions {
+    margin-left: auto;
+  }
+
+  .app-bar-actions .btn {
+    padding-inline: 14px;
+  }
+
+  .page-head h1,
+  .section-head h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .profile-table {
+    font-size: 13px;
+  }
+
+  .profile-table th,
+  .profile-table td {
+    padding: 8px 10px;
+  }
+
+  .login-section {
+    padding: 32px 16px 64px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
+    border-radius: 24px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .test-bar-actions .segmented button {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-bar-actions .btn.outlined {
+    display: none;
+  }
+
+  .mock-start .btn.large {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .footer-links {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-dialog-head h2 {
+    font-size: 21px;
+  }
+
+  .design-preview-heading {
+    font-size: 24px;
   }
 }

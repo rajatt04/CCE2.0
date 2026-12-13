@@ -56,37 +56,7 @@
     });
   });
 
-  // Settings dialog: open/close, overlay-click close, Escape close.
-  var toggle = document.getElementById("settings-toggle");
-  var overlay = document.getElementById("settings-panel");
-  var closeBtn = document.getElementById("settings-close");
-  if (toggle && overlay) {
-    function closePanel() {
-      overlay.hidden = true;
-      toggle.setAttribute("aria-expanded", "false");
-    }
-
-    toggle.addEventListener("click", function () {
-      overlay.hidden = !overlay.hidden;
-      toggle.setAttribute("aria-expanded", String(!overlay.hidden));
-      if (!overlay.hidden && closeBtn) closeBtn.focus();
-    });
-
-    if (closeBtn) {
-      closeBtn.addEventListener("click", closePanel);
-    }
-
-    overlay.addEventListener("click", function (event) {
-      if (event.target === overlay) closePanel();
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !overlay.hidden) {
-        closePanel();
-        toggle.focus();
-      }
-    });
-  }
+  // Settings now lives on its own /settings page; the gear is a plain link.
 
   paintSettings();
 
