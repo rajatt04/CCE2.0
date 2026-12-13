@@ -2851,3 +2851,128 @@ a.exam-badge {
   background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
   font-weight: 700;
 }
+
+/* Sign up */
+.signup-card {
+  width: min(480px, 100%);
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+  text-align: center;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.auth-switch a {
+  color: var(--md-sys-color-primary);
+  font-weight: 800;
+}
+
+.field-hint {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.optional-tag {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.email-domain-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.email-domain-field .email-local-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.email-at {
+  font-weight: 900;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.domain-select {
+  height: 52px;
+  padding: 0 12px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.domain-select:focus {
+  outline: 0;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+}
+
+.upload-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--md-sys-color-outline);
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-low);
+  cursor: pointer;
+}
+
+.upload-field .material-symbols-rounded {
+  color: var(--md-sys-color-primary);
+  font-size: 26px;
+  flex: none;
+}
+
+.upload-field input[type="file"] {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.upload-preview {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--shape-full);
+  border: 2px solid var(--md-sys-color-primary);
+}
+
+.avatar-img {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--shape-full);
+  object-fit: cover;
+  flex: none;
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--shape-full);
+  object-fit: cover;
+  border: 3px solid var(--md-sys-color-primary);
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .email-domain-field {
+    flex-wrap: wrap;
+  }
+
+  .domain-select {
+    flex: 1 1 100%;
+  }
+}

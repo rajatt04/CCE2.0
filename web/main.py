@@ -25,12 +25,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote_plus, unquote, urlsplit, urlunsplit
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from pymongo import MongoClient
+from bson import Binary
 from pymongo.collection import Collection
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -166,12 +167,19 @@ def get_current_user(request: Request) -> dict[str, Any] | None:
     if not email:
         return None
     try:
-        user = users_col().find_one({"email": email}, {"_id": 0, "email": 1, "name": 1})
+        user = users_col().find_one(
+            {"email": email},
+            {"_id": 0, "email": 1, "name": 1, "has_profile_image": 1, "profile_image_type": 1},
+        )
     except Exception:
         return None
     if not user:
         return None
-    return {"email": user["email"], "name": user.get("name") or user["email"].split("@")[0]}
+    return {
+        "email": user["email"],
+        "name": user.get("name") or user["email"].split("@")[0],
+        "has_profile_image": bool(user.get("has_profile_image")),
+    }
 
 
 def authenticate(email: str, password: str) -> dict[str, Any] | None:
@@ -402,6 +410,165 @@ async def login_submit(request: Request):
     return response
 
 
+# Domains offered in the sign-up email chooser.
+EMAIL_DOMAINS = [
+    "gmail.com",
+    "yahoo.com",
+    "yahoo.in",
+    "outlook.com",
+    "outlook.in",
+    "outlook.us",
+    "outlook.uk",
+    "outlook.ca",
+    "outlook.au",
+    "hotmail.com",
+    "ecgc.in",
+    "zohomail.com",
+    "zoho.com",
+    "zoho.in",
+]
+MAX_PROFILE_IMAGE_BYTES = 2 * 1024 * 1024  # 2 MB
+PROFILE_IMAGE_TYPES = {"image/png": "png", "image/jpeg": "jpeg", "image/webp": "webp"}
+
+
+def _signup_template(request: Request, error: str | None, values: dict[str, str], status_code: int = 400):
+    return templates.TemplateResponse(
+        request=request,
+        name="signup.html",
+        context={
+            "active_page": "",
+            "current_user": None,
+            "error": error,
+            "domains": EMAIL_DOMAINS,
+            "form_name": values.get("name", ""),
+            "form_email_local": values.get("email_local", ""),
+            "form_email_domain": values.get("email_domain", "gmail.com"),
+        },
+        status_code=status_code,
+    )
+
+
+@app.get("/signup", response_class=HTMLResponse)
+def signup_page(request: Request):
+    if get_current_user(request):
+        return RedirectResponse("/papers", status_code=302)
+    return _signup_template(request, None, {}, status_code=200)
+
+
+@app.post("/signup")
+async def signup_submit(
+    request: Request,
+    name: str = Form(...),
+    email_local: str = Form(...),
+    email_domain: str = Form(...),
+    password: str = Form(...),
+    confirm_password: str = Form(...),
+    profile_image: UploadFile | None = File(None),
+):
+    values = {"name": name, "email_local": email_local, "email_domain": email_domain}
+    name = name.strip()[:60]
+    local = email_local.strip().lower()
+    domain = email_domain.strip().lower().lstrip("@")
+
+    if not name:
+        return _signup_template(request, "Name is mandatory. Please enter your full name.", values)
+    if not re.fullmatch(r"[a-z0-9._%+\-]+", local or ""):
+        return _signup_template(
+            request,
+            "Enter a valid email name (letters, numbers, dots, underscores or hyphens).",
+            values,
+        )
+    if domain not in EMAIL_DOMAINS:
+        return _signup_template(request, "Please choose a valid email domain from the list.", values)
+    if len(password) < 6:
+        return _signup_template(request, "Password must be at least 6 characters.", values)
+    if password != confirm_password:
+        return _signup_template(request, "Password and confirmation do not match.", values)
+
+    email = f"{local}@{domain}"
+
+    image_bytes: bytes | None = None
+    image_type = ""
+    if profile_image is not None and profile_image.filename:
+        content_type = (profile_image.content_type or "").lower()
+        if content_type not in PROFILE_IMAGE_TYPES:
+            return _signup_template(
+                request, "Profile picture must be a PNG, JPG or WebP image.", values
+            )
+        image_bytes = await profile_image.read()
+        if len(image_bytes) > MAX_PROFILE_IMAGE_BYTES:
+            return _signup_template(
+                request, "Profile picture is too large — please upload an image up to 2 MB.", values
+            )
+        if not image_bytes:
+            image_bytes = None
+        else:
+            image_type = content_type
+
+    try:
+        if users_col().find_one({"email": email}, {"_id": 1}):
+            return _signup_template(
+                request,
+                "An account with this email already exists. Please sign in instead.",
+                values,
+                status_code=409,
+            )
+    except Exception:
+        return _signup_template(
+            request, "The sign-up service is unavailable right now. Please try again.", values, status_code=503
+        )
+
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 600_000).hex()
+    now = datetime.now(timezone.utc).isoformat()
+    doc: dict[str, Any] = {
+        "email": email,
+        "name": name,
+        "salt": salt.hex(),
+        "password_hash": digest,
+        "iterations": 600_000,
+        "created_at": now,
+        "updated_at": now,
+        "has_profile_image": bool(image_bytes),
+    }
+    if image_bytes:
+        doc["profile_image"] = Binary(image_bytes)
+        doc["profile_image_type"] = image_type
+    users_col().insert_one(doc)
+
+    record_event(request, email, "signup", True)
+    response = RedirectResponse("/papers", status_code=303)
+    response.set_cookie(
+        SESSION_COOKIE,
+        make_session_token(email),
+        max_age=SESSION_MAX_AGE,
+        path="/",
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+@app.get("/profile/image")
+def profile_image(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    try:
+        user = users_col().find_one(
+            {"email": current["email"]}, {"_id": 0, "profile_image": 1, "profile_image_type": 1}
+        )
+    except Exception:
+        user = None
+    if not user or not user.get("profile_image"):
+        return PlainTextResponse("No profile picture", status_code=404)
+    return Response(
+        bytes(user["profile_image"]),
+        media_type=user.get("profile_image_type") or "image/png",
+        headers={"Cache-Control": "private, max-age=300"},
+    )
+
+
 @app.post("/logout")
 def logout():
     response = RedirectResponse("/", status_code=303)
@@ -417,7 +584,7 @@ def profile_page(request: Request):
     try:
         user = users_col().find_one(
             {"email": current["email"]},
-            {"_id": 0, "salt": 0, "password_hash": 0, "iterations": 0},
+            {"_id": 0, "salt": 0, "password_hash": 0, "iterations": 0, "profile_image": 0},
         )
         logs = list(
             login_logs_col()

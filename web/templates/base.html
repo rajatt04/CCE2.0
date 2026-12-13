@@ -49,13 +49,21 @@
       </span>
       {% if current_user %}
       <a class="exam-badge" href="/profile" title="View profile — {{ current_user.email }}">
+        {% if current_user.has_profile_image %}
+        <img class="avatar-img" src="/profile/image" alt="" width="26" height="26">
+        {% else %}
         <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
+        {% endif %}
         <span>{{ current_user.name }}</span>
       </a>
       <form class="logout-form" method="post" action="/logout">
         <button class="btn text" type="submit">Log out</button>
       </form>
       {% else %}
+      <a class="btn outlined" href="/signup">
+        <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
+        Create account
+      </a>
       <a class="btn filled" href="/login">
         <span class="material-symbols-rounded" aria-hidden="true">login</span>
         Sign In

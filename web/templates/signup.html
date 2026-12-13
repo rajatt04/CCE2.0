@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Create an account — CCE 2.0 mock tests{% endblock %}
+{% block description %}Create your CCE 2.0 account to start 150-mark bilingual mock tests.{% endblock %}
+
+{% block content %}
+<section class="login-section">
+  <div class="login-card signup-card">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
+      Join CCE 2.0
+    </span>
+    <h1>Create an account</h1>
+    <p>Fill your name, email and password to start practising. Profile picture is optional — you can add it now or skip it.</p>
+
+    {% if error %}
+    <p class="login-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="login-form" method="post" action="/signup" enctype="multipart/form-data">
+      <label class="login-field">
+        <span>Full name *</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">person</span>
+          <input type="text" name="name" value="{{ form_name }}" maxlength="60" required autocomplete="name" placeholder="Your full name">
+        </span>
+      </label>
+
+      <div class="login-field">
+        <span>Email *</span>
+        <div class="email-domain-field">
+          <span class="search-field login-input email-local-input">
+            <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+            <input type="text" name="email_local" id="email-local" value="{{ form_email_local }}" required autocomplete="username" placeholder="yourname" pattern="[A-Za-z0-9._%+\-]+" title="Only letters, numbers, dots, underscores or hyphens">
+          </span>
+          <span class="email-at" aria-hidden="true">@</span>
+          <select class="domain-select" name="email_domain" id="email-domain" required aria-label="Email domain">
+            {% for domain in domains %}
+            <option value="{{ domain }}"{% if domain == form_email_domain %} selected{% endif %}>@{{ domain }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <span class="field-hint">Your email will be: <strong id="email-preview">{{ form_email_local or "yourname" }}@{{ form_email_domain }}</strong></span>
+      </div>
+
+      <label class="login-field">
+        <span>Password *</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+          <input type="password" name="password" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+        </span>
+      </label>
+
+      <label class="login-field">
+        <span>Confirm password *</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+          <input type="password" name="confirm_password" required autocomplete="new-password" minlength="6" placeholder="Repeat your password">
+        </span>
+      </label>
+
+      <label class="login-field">
+        <span>Profile picture <em class="optional-tag">optional</em></span>
+        <span class="upload-field">
+          <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
+          <input type="file" name="profile_image" id="profile-image-input" accept="image/png,image/jpeg,image/webp">
+          <img class="upload-preview" id="profile-image-preview" alt="Profile picture preview" hidden>
+        </span>
+        <span class="field-hint">PNG, JPG or WebP, up to 2 MB. Not mandatory — skip kar sakte ho.</span>
+      </label>
+
+      <button class="btn filled large wide" type="submit">
+        <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
+        Create account
+      </button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var local = document.getElementById("email-local");
+    var domain = document.getElementById("email-domain");
+    var preview = document.getElementById("email-preview");
+    function updatePreview() {
+      var name = (local.value || "yourname").trim() || "yourname";
+      preview.textContent = name + "@" + domain.value;
+    }
+    local.addEventListener("input", updatePreview);
+    domain.addEventListener("change", updatePreview);
+    updatePreview();
+
+    var input = document.getElementById("profile-image-input");
+    var img = document.getElementById("profile-image-preview");
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) {
+        img.hidden = true;
+        img.removeAttribute("src");
+        return;
+      }
+      img.src = URL.createObjectURL(file);
+      img.hidden = false;
+    });
+  })();
+</script>
+{% endblock %}
