@@ -64,29 +64,6 @@
       </button>
     </form>
 
-    <h2>Sign-in history</h2>
-    <p class="profile-note">Every sign-in (and password change) is recorded with its time and IP address for security. This history cannot be deleted.</p>
-    {% if logs %}
-    <div class="profile-table-wrap">
-      <table class="profile-table">
-        <thead>
-          <tr><th>Time</th><th>IP address</th><th>Device</th><th>Event</th></tr>
-        </thead>
-        <tbody>
-          {% for log in logs %}
-          <tr>
-            <td>{{ log.time_display }}</td>
-            <td>{{ log.ip }}</td>
-            <td class="ua" title="{{ log.user_agent }}">{{ log.user_agent or "—" }}</td>
-            <td>{% if log.event == "signup" %}Account created{% elif log.event == "password_changed" %}Password changed{% elif log.success %}Signed in{% else %}Failed sign-in{% endif %}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <p class="profile-note">No sign-in history yet.</p>
-    {% endif %}
   </div>
 </section>
 {% endblock %}

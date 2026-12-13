@@ -651,16 +651,8 @@ def profile_page(request: Request):
             {"email": current["email"]},
             {"_id": 0, "salt": 0, "password_hash": 0, "iterations": 0, "profile_image": 0},
         )
-        logs = list(
-            login_logs_col()
-            .find({"email": current["email"]})
-            .sort("logged_in_at", -1)
-            .limit(50)
-        )
     except Exception:
-        user, logs = None, []
-    for log in logs:
-        log["time_display"] = format_time(log.get("logged_in_at"))
+        user = None
     notices = {
         "profile_updated": "Profile updated successfully.",
         "image_updated": "Profile picture updated successfully.",
@@ -681,7 +673,6 @@ def profile_page(request: Request):
             "active_page": "",
             "current_user": current,
             "profile": user or current,
-            "logs": logs,
             "member_since": format_time((user or {}).get("created_at")),
             "notice": notices.get(request.query_params.get("notice", "")),
             "error": errors.get(request.query_params.get("error", "")),
