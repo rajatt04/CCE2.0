@@ -100,12 +100,10 @@
     var img = document.getElementById("profile-image-preview");
     var defaultIcon = document.getElementById("avatar-default-icon");
     var editBtn = document.getElementById("avatar-edit-btn");
-    var circle = document.getElementById("avatar-circle");
     function openPicker() {
       input.click();
     }
     editBtn.addEventListener("click", openPicker);
-    circle.addEventListener("click", openPicker);
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
       if (!file) {

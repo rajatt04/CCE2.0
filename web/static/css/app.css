@@ -2983,7 +2983,6 @@ a.exam-badge {
   display: grid;
   place-items: center;
   overflow: hidden;
-  cursor: pointer;
   transition: border-color 0.18s ease;
 }
 
