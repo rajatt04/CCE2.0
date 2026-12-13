@@ -9,25 +9,29 @@
       <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
       Your profile
     </span>
-    <form method="post" action="/profile/image" enctype="multipart/form-data" id="profile-image-form">
-      <div class="avatar-picker profile-avatar-picker">
-        <div class="avatar-circle">
-          {% if profile.profile_image_url %}
-          <img class="avatar-preview" src="{{ profile.profile_image_url }}" alt="Profile picture of {{ profile.name }}">
-          {% else %}
-          <span class="material-symbols-rounded avatar-default-icon" aria-hidden="true">account_circle</span>
-          {% endif %}
+    <div class="profile-head">
+      <form method="post" action="/profile/image" enctype="multipart/form-data" id="profile-image-form">
+        <div class="avatar-picker profile-avatar-picker">
+          <div class="avatar-circle">
+            {% if profile.profile_image_url %}
+            <img class="avatar-preview" src="{{ profile.profile_image_url }}" alt="Profile picture of {{ profile.name }}">
+            {% else %}
+            <span class="material-symbols-rounded avatar-default-icon" aria-hidden="true">account_circle</span>
+            {% endif %}
+          </div>
+          <button type="button" class="avatar-edit-btn" id="profile-edit-btn" aria-label="Change profile picture" title="Change profile picture">
+            <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+          </button>
+          <input type="file" name="profile_image" id="profile-image-input" accept="image/png,image/jpeg,image/webp" required hidden>
         </div>
-        <button type="button" class="avatar-edit-btn" id="profile-edit-btn" aria-label="Change profile picture" title="Change profile picture">
-          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
-        </button>
-        <input type="file" name="profile_image" id="profile-image-input" accept="image/png,image/jpeg,image/webp" required hidden>
-      </div>
-    </form>
+      </form>
 
-    <h1>{{ profile.name }}</h1>
-    <p class="profile-email">{{ profile.email }}</p>
-    <p class="profile-meta">Member since {{ member_since }}</p>
+      <div class="profile-head-text">
+        <h1>{{ profile.name }}</h1>
+        <p class="profile-email">{{ profile.email }}</p>
+        <p class="profile-meta">Member since {{ member_since }}</p>
+      </div>
+    </div>
 
     {% if notice %}
     <p class="profile-notice" role="status">{{ notice }}</p>
