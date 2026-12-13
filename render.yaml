@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cce2-0
+    env: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn web.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: MONGODB_DB
+        value: cce2_0
+      - key: EXAM_DURATION_SECONDS
+        value: "7200"
+      - key: MONGODB_URI
+        sync: false
