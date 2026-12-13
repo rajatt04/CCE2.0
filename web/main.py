@@ -194,6 +194,10 @@ def login_logs_col() -> Collection:
     return db()["login_logs"]
 
 
+def attempts_col() -> Collection:
+    return db()["attempts"]
+
+
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -209,6 +213,19 @@ def format_time(value: Any) -> str:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(IST).strftime("%d %b %Y, %I:%M %p") + " IST"
+
+
+def format_duration(seconds: Any) -> str:
+    if seconds is None:
+        return "—"
+    seconds = int(seconds)
+    hours, rem = divmod(seconds, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}h {minutes}m {secs}s"
+    if minutes:
+        return f"{minutes}m {secs}s"
+    return f"{secs}s"
 
 
 def client_ip(request: Request) -> str:
@@ -475,6 +492,35 @@ async def profile_password_submit(request: Request):
     return RedirectResponse("/profile?notice=password_updated", status_code=303)
 
 
+@app.get("/ranking", response_class=HTMLResponse)
+def ranking_page(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    try:
+        attempts = list(
+            attempts_col()
+            .find({}, {"_id": 0})
+            .sort([("score", -1), ("accuracy", -1), ("submitted_at", 1)])
+            .limit(500)
+        )
+    except Exception:
+        attempts = []
+    for attempt in attempts:
+        attempt["time_display"] = format_time(attempt.get("submitted_at"))
+        attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
+        attempt["is_mine"] = attempt.get("email") == current["email"]
+    return templates.TemplateResponse(
+        request=request,
+        name="ranking.html",
+        context={
+            "active_page": "ranking",
+            "current_user": current,
+            "attempts": attempts,
+        },
+    )
+
+
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
     wants_html = "text/html" in request.headers.get("accept", "")
@@ -569,7 +615,7 @@ class SubmitPayload(BaseModel):
 
 
 @app.post("/api/papers/{number}/submit")
-def submit_paper(number: int, payload: SubmitPayload):
+def submit_paper(number: int, payload: SubmitPayload, request: Request):
     require_paper(number)
 
     questions = list(questions_col().find({"paper": number}).sort("number", 1))
@@ -629,6 +675,28 @@ def submit_paper(number: int, payload: SubmitPayload):
 
     accuracy = round(totals["correct"] * 100 / totals["attempted"], 1) if totals["attempted"] else 0.0
     totals["accuracy"] = accuracy
+
+    # Save the attempt for the ranking page (never block the result on failure).
+    current = get_current_user(request)
+    if current:
+        try:
+            attempts_col().insert_one(
+                {
+                    "email": current["email"],
+                    "name": current["name"],
+                    "paper": number,
+                    "score": totals["score"],
+                    "total": totals["total"],
+                    "correct": totals["correct"],
+                    "wrong": totals["wrong"],
+                    "unattempted": totals["unattempted"],
+                    "accuracy": totals["accuracy"],
+                    "elapsed_seconds": payload.elapsed_seconds,
+                    "submitted_at": datetime.now(timezone.utc),
+                }
+            )
+        except Exception:
+            pass
 
     return {
         "paper": number,

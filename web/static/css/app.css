@@ -2797,3 +2797,57 @@ a.exam-badge {
   flex: none;
   min-height: 42px;
 }
+
+/* Ranking */
+.ranking-section {
+  display: flex;
+  justify-content: center;
+  padding: 48px 20px 96px;
+}
+
+.ranking-card {
+  width: min(1040px, 100%);
+  padding: 36px 32px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 28px;
+  background: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.ranking-card h1 {
+  margin: 12px 0 8px;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.rank-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 900;
+}
+
+.rank-badge.rank-1 {
+  background: #f2a900;
+  color: #ffffff;
+}
+
+.rank-badge.rank-2 {
+  background: #8a9a8e;
+  color: #ffffff;
+}
+
+.rank-badge.rank-3 {
+  background: #b87333;
+  color: #ffffff;
+}
+
+.profile-table tr.is-mine td {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+  font-weight: 700;
+}

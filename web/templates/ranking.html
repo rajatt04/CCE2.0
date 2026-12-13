@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Ranking — CCE 2.0 leaderboard{% endblock %}
+{% block description %}See submitted mock-test scores ranked by marks.{% endblock %}
+
+{% block content %}
+<section class="ranking-section">
+  <div class="ranking-card">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">leaderboard</span>
+      Leaderboard
+    </span>
+    <h1>Ranking</h1>
+    <p class="profile-note">Every submitted paper is recorded here with its marks and ranked by score — highest first. Submit a mock test and your result appears on this list.</p>
+
+    {% if attempts %}
+    <div class="profile-table-wrap">
+      <table class="profile-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Student</th>
+            <th>Paper</th>
+            <th>Score</th>
+            <th>Correct</th>
+            <th>Wrong</th>
+            <th>Skipped</th>
+            <th>Accuracy</th>
+            <th>Time taken</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in attempts %}
+          <tr{% if a.is_mine %} class="is-mine"{% endif %}>
+            <td><span class="rank-badge{% if loop.index <= 3 %} rank-{{ loop.index }}{% endif %}">{{ loop.index }}</span></td>
+            <td>{{ a.name }}</td>
+            <td>Paper {{ a.paper }}</td>
+            <td><strong>{{ a.score }} / {{ a.total }}</strong></td>
+            <td>{{ a.correct }}</td>
+            <td>{{ a.wrong }}</td>
+            <td>{{ a.unattempted }}</td>
+            <td>{{ a.accuracy }}%</td>
+            <td>{{ a.duration_display }}</td>
+            <td>{{ a.time_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="profile-note">No results yet. Be the first to submit a paper and top the ranking.</p>
+    <a class="btn filled" href="/papers">
+      <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+      Start a mock test
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
