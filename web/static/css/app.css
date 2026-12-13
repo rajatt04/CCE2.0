@@ -4457,6 +4457,7 @@ td.rank-submitted {
 
 .exam-section {
   padding-top: 56px;
+  scroll-margin-top: 96px;
 }
 
 .exam-grid2 {
@@ -4464,6 +4465,36 @@ td.rank-submitted {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: 20px;
+}
+
+/* Mains cards stacked full-width so neither side leaves a void */
+.exam-stack {
+  grid-template-columns: minmax(0, 880px);
+  justify-content: center;
+}
+
+.exam-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.exam-anchors a {
+  padding: 8px 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.exam-anchors a:hover {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
 }
 
 .exam-card {
@@ -4490,14 +4521,14 @@ td.rank-submitted {
 }
 
 .exam-row > span {
+  flex: 0 1 42%;
   color: color-mix(in srgb, var(--md-sys-color-on-surface) 78%, var(--md-sys-color-surface));
   font-weight: 600;
 }
 
 .exam-row > strong {
-  flex: none;
-  max-width: 58%;
-  text-align: right;
+  flex: 1 1 auto;
+  text-align: left;
 }
 
 .exam-fineprint {
@@ -4577,8 +4608,13 @@ td.rank-submitted {
     padding: 20px;
   }
 
+  .exam-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .exam-row > strong {
-    max-width: 62%;
+    flex: none;
   }
 }
 
