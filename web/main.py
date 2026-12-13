@@ -26,13 +26,13 @@ from typing import Any
 from urllib.parse import parse_qs, quote_plus, unquote, urlsplit, urlunsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from pymongo import MongoClient
-from bson import Binary
 from pymongo.collection import Collection
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 
 WEB_DIR = Path(__file__).resolve().parent
@@ -169,16 +169,18 @@ def get_current_user(request: Request) -> dict[str, Any] | None:
     try:
         user = users_col().find_one(
             {"email": email},
-            {"_id": 0, "email": 1, "name": 1, "has_profile_image": 1, "profile_image_type": 1},
+            {"_id": 0, "email": 1, "name": 1, "has_profile_image": 1, "profile_image_url": 1},
         )
     except Exception:
         return None
     if not user:
         return None
+    image_url = user.get("profile_image_url") or ""
     return {
         "email": user["email"],
         "name": user.get("name") or user["email"].split("@")[0],
-        "has_profile_image": bool(user.get("has_profile_image")),
+        "has_profile_image": bool(image_url or user.get("has_profile_image")),
+        "profile_image_url": image_url,
     }
 
 
@@ -431,6 +433,38 @@ MAX_PROFILE_IMAGE_BYTES = 2 * 1024 * 1024  # 2 MB
 PROFILE_IMAGE_TYPES = {"image/png": "png", "image/jpeg": "jpeg", "image/webp": "webp"}
 
 
+def upload_profile_image(email: str, image_bytes: bytes, content_type: str) -> str:
+    """Upload a profile picture to Cloudinary (same env vars as
+    scripts/upload_images.py) and return its secure_url.
+
+    Credentials come from CLOUDINARY_* environment variables, or from
+    atlas-credentials.env locally. Raises RuntimeError if not configured
+    or the upload fails.
+    """
+    cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME") or _env.get("CLOUDINARY_CLOUD_NAME", "")
+    api_key = os.environ.get("CLOUDINARY_API_KEY") or _env.get("CLOUDINARY_API_KEY", "")
+    api_secret = os.environ.get("CLOUDINARY_API_SECRET") or _env.get("CLOUDINARY_API_SECRET", "")
+    if not (cloud_name and api_key and api_secret):
+        raise RuntimeError("Cloudinary is not configured")
+
+    import cloudinary
+    import cloudinary.uploader
+
+    cloudinary.config(cloud_name=cloud_name, api_key=api_key, api_secret=api_secret, secure=True)
+    public_id = "cce2/profile/" + re.sub(r"[^A-Za-z0-9_-]", "_", email)
+    data_uri = f"data:{content_type};base64,{base64.b64encode(image_bytes).decode('ascii')}"
+    result = cloudinary.uploader.upload(
+        data_uri,
+        public_id=public_id,
+        overwrite=True,
+        resource_type="image",
+    )
+    url = result.get("secure_url") if isinstance(result, dict) else None
+    if not url:
+        raise RuntimeError("Cloudinary upload returned no URL")
+    return url
+
+
 def _signup_template(request: Request, error: str | None, values: dict[str, str], status_code: int = 400):
     return templates.TemplateResponse(
         request=request,
@@ -518,6 +552,20 @@ async def signup_submit(
             request, "The sign-up service is unavailable right now. Please try again.", values, status_code=503
         )
 
+    image_url = ""
+    if image_bytes:
+        try:
+            image_url = await run_in_threadpool(
+                upload_profile_image, email, image_bytes, image_type
+            )
+        except Exception:
+            return _signup_template(
+                request,
+                "Your profile picture could not be uploaded. Please try again, or create the account without a picture.",
+                values,
+                status_code=503,
+            )
+
     salt = secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 600_000).hex()
     now = datetime.now(timezone.utc).isoformat()
@@ -529,11 +577,9 @@ async def signup_submit(
         "iterations": 600_000,
         "created_at": now,
         "updated_at": now,
-        "has_profile_image": bool(image_bytes),
+        "has_profile_image": bool(image_url),
+        "profile_image_url": image_url,
     }
-    if image_bytes:
-        doc["profile_image"] = Binary(image_bytes)
-        doc["profile_image_type"] = image_type
     users_col().insert_one(doc)
 
     record_event(request, email, "signup", True)
@@ -551,22 +597,14 @@ async def signup_submit(
 
 @app.get("/profile/image")
 def profile_image(request: Request):
+    """Redirect to the user's Cloudinary profile-picture URL."""
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
-    try:
-        user = users_col().find_one(
-            {"email": current["email"]}, {"_id": 0, "profile_image": 1, "profile_image_type": 1}
-        )
-    except Exception:
-        user = None
-    if not user or not user.get("profile_image"):
+    url = current.get("profile_image_url") or ""
+    if not url:
         return PlainTextResponse("No profile picture", status_code=404)
-    return Response(
-        bytes(user["profile_image"]),
-        media_type=user.get("profile_image_type") or "image/png",
-        headers={"Cache-Control": "private, max-age=300"},
-    )
+    return RedirectResponse(url, status_code=302)
 
 
 @app.post("/logout")
@@ -599,12 +637,16 @@ def profile_page(request: Request):
     notices = {
         "name_updated": "Name updated successfully.",
         "password_updated": "Password updated successfully. Use it the next time you sign in.",
+        "image_updated": "Profile picture updated successfully.",
     }
     errors = {
         "name_empty": "Name cannot be empty.",
         "wrong_current": "Current password is incorrect.",
         "short_password": "New password must be at least 6 characters.",
         "mismatch": "New password and confirmation do not match.",
+        "bad_image": "Profile picture must be a PNG, JPG or WebP image.",
+        "image_too_large": "Profile picture is too large — please upload an image up to 2 MB.",
+        "image_upload_failed": "Profile picture could not be uploaded. Please try again.",
     }
     return templates.TemplateResponse(
         request=request,
@@ -632,6 +674,40 @@ async def profile_name_submit(request: Request):
         return RedirectResponse("/profile?error=name_empty", status_code=303)
     users_col().update_one({"email": current["email"]}, {"$set": {"name": name}})
     return RedirectResponse("/profile?notice=name_updated", status_code=303)
+
+
+@app.post("/profile/image")
+async def profile_image_submit(request: Request, profile_image: UploadFile | None = File(None)):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    if profile_image is None or not profile_image.filename:
+        return RedirectResponse("/profile?error=bad_image", status_code=303)
+    content_type = (profile_image.content_type or "").lower()
+    if content_type not in PROFILE_IMAGE_TYPES:
+        return RedirectResponse("/profile?error=bad_image", status_code=303)
+    image_bytes = await profile_image.read()
+    if not image_bytes:
+        return RedirectResponse("/profile?error=bad_image", status_code=303)
+    if len(image_bytes) > MAX_PROFILE_IMAGE_BYTES:
+        return RedirectResponse("/profile?error=image_too_large", status_code=303)
+    try:
+        url = await run_in_threadpool(
+            upload_profile_image, current["email"], image_bytes, content_type
+        )
+    except Exception:
+        return RedirectResponse("/profile?error=image_upload_failed", status_code=303)
+    users_col().update_one(
+        {"email": current["email"]},
+        {
+            "$set": {
+                "profile_image_url": url,
+                "has_profile_image": True,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            }
+        },
+    )
+    return RedirectResponse("/profile?notice=image_updated", status_code=303)
 
 
 @app.post("/profile/password")

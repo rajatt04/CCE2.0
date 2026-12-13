@@ -9,8 +9,8 @@
       <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
       Your profile
     </span>
-    {% if profile.has_profile_image %}
-    <img class="profile-avatar" src="/profile/image" alt="Profile picture of {{ profile.name }}" width="88" height="88">
+    {% if profile.profile_image_url %}
+    <img class="profile-avatar" src="{{ profile.profile_image_url }}" alt="Profile picture of {{ profile.name }}" width="88" height="88">
     {% endif %}
     <h1>{{ profile.name }}</h1>
     <p class="profile-email">{{ profile.email }}</p>
@@ -33,6 +33,16 @@
         </span>
       </label>
       <button class="btn tonal" type="submit">Update name</button>
+    </form>
+
+    <h2>Profile picture</h2>
+    <p class="profile-note">Upload a PNG, JPG or WebP picture (up to 2 MB). It is stored on Cloudinary and shown in the header and here.</p>
+    <form class="login-form profile-form" method="post" action="/profile/image" enctype="multipart/form-data">
+      <label class="upload-field">
+        <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
+        <input type="file" name="profile_image" accept="image/png,image/jpeg,image/webp" required>
+      </label>
+      <button class="btn tonal" type="submit">Upload picture</button>
     </form>
 
     <h2>Update password</h2>

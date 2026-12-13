@@ -49,8 +49,8 @@
       </span>
       {% if current_user %}
       <a class="exam-badge" href="/profile" title="View profile — {{ current_user.email }}">
-        {% if current_user.has_profile_image %}
-        <img class="avatar-img" src="/profile/image" alt="" width="26" height="26">
+        {% if current_user.profile_image_url %}
+        <img class="avatar-img" src="{{ current_user.profile_image_url }}" alt="" width="26" height="26">
         {% else %}
         <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
         {% endif %}
