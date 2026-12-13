@@ -26,7 +26,8 @@
             <th>Skipped</th>
             <th>Accuracy</th>
             <th>Time taken</th>
-            <th>Submitted</th>
+            <th>Date</th>
+            <th>Time</th>
           </tr>
         </thead>
         <tbody>
@@ -41,6 +42,7 @@
             <td>{{ a.unattempted }}</td>
             <td>{{ a.accuracy }}%</td>
             <td>{{ a.duration_display }}</td>
+            <td>{{ a.date_display }}</td>
             <td>{{ a.time_display }}</td>
           </tr>
           {% endfor %}

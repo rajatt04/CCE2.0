@@ -225,6 +225,21 @@ def format_time(value: Any) -> str:
     return value.astimezone(IST).strftime("%d %b %Y, %I:%M %p") + " IST"
 
 
+def format_date_and_time(value: Any) -> tuple[str, str]:
+    """Split a stored datetime into (date, time) display strings in IST."""
+    if value is None:
+        return "—", "—"
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value)
+        except ValueError:
+            return value, "—"
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    local = value.astimezone(IST)
+    return local.strftime("%d %b %Y"), local.strftime("%I:%M %p") + " IST"
+
+
 def format_duration(seconds: Any) -> str:
     if seconds is None:
         return "—"
@@ -769,7 +784,9 @@ def ranking_page(request: Request):
             image_by_email = {}
     for attempt in attempts:
         attempt["profile_image_url"] = image_by_email.get(attempt.get("email") or "", "")
-        attempt["time_display"] = format_time(attempt.get("submitted_at"))
+        attempt["date_display"], attempt["time_display"] = format_date_and_time(
+            attempt.get("submitted_at")
+        )
         attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
         attempt["is_mine"] = attempt.get("email") == current["email"]
     return templates.TemplateResponse(
