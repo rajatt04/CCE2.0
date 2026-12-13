@@ -94,8 +94,8 @@
     <span>Bilingual questions</span>
   </div>
   <div class="stat">
-    <strong>{% if stats %}{{ "{:,}".format(stats.active) }}{% else %}5,990{% endif %}</strong>
-    <span>Active &amp; scored</span>
+    <strong>120<span class="stat-unit"> min</span></strong>
+    <span>Exam timer</span>
   </div>
 </section>
 
@@ -124,7 +124,7 @@
     </article>
     <article class="card feature-card">
       <span class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">fact_check</span></span>
-      <h3>Answer-by-answer review</h3>
+      <h3>Full answer review</h3>
       <p>After submitting, revisit every question with your choice and the correct option, including diagram-based questions.</p>
     </article>
   </div>
@@ -132,12 +132,13 @@
 
 <section class="section split-section" id="blueprint">
   <div class="split-copy">
-    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span> Blueprint</span>
-    <h2>Weightage that matches the syllabus</h2>
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span> Live preview</span>
+    <h2>The syllabus weightage, in a live mock screen</h2>
     <p>
-      Every practice paper follows the official Tier-1 structure: 15 English, 15 Gujarati,
+      Every mock follows the official Tier-1 structure: 15 English, 15 Gujarati,
       30 General Awareness, 30 Quantitative Aptitude and 60 Reasoning questions.
-      Section order and counts are preserved from the original papers.
+      The preview opposite is the same screen you will solve in — live timer,
+      question palette, EN / ગુ toggle — with a section-wise result on submit.
     </p>
     <ul class="check-list">
       <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> 150 questions · 150 marks</li>
@@ -145,16 +146,39 @@
       <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Diagram-based questions rendered as images</li>
       <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Officially ignored questions excluded from scoring</li>
     </ul>
-    <a class="btn filled" href="/mock">Start a random mock test <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+    <a class="btn filled split-cta" href="/mock">Start a random mock test <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
   </div>
 
-  <div class="card blueprint-card" aria-label="Section weightage">
-    <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60</strong><div class="meter"><span style="--value: 40%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30</strong><div class="meter"><span style="--value: 20%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">General Awareness</span><strong>30</strong><div class="meter"><span style="--value: 20%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">English</span><strong>15</strong><div class="meter"><span style="--value: 10%"></span></div></div>
-    <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15</strong><div class="meter"><span style="--value: 10%"></span></div></div>
-    <div class="weight-total"><span>Total</span><strong>150 marks</strong></div>
+  <div class="card preview-card" aria-label="Preview of the random mock test screen and section-wise result">
+    <div class="preview-head">
+      <div>
+        <span class="overline">Live preview</span>
+        <h3>Random Mock Test</h3>
+      </div>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">timer</span> 01:47:32</span>
+    </div>
+
+    <div class="preview-question">
+      <div class="preview-meta"><span class="chip tonal">Reasoning · Q48</span><span class="preview-lang">EN&nbsp;|&nbsp;ગુ</span></div>
+      <p class="preview-stem">If <strong>TRAIN</strong> is coded as <strong>62</strong>, how will <strong>BUS</strong> be coded?</p>
+      <ul class="preview-options">
+        <li><span class="preview-opt-key">A</span> 36</li>
+        <li class="is-correct"><span class="preview-opt-key">B</span> 42 <span class="material-symbols-rounded" aria-hidden="true">check_circle</span></li>
+        <li><span class="preview-opt-key">C</span> 38</li>
+        <li><span class="preview-opt-key">D</span> 44</li>
+      </ul>
+      <div class="preview-palette" aria-hidden="true">
+        <span class="is-answered">1</span><span class="is-answered">2</span><span class="is-answered">3</span><span class="is-marked">4</span><span class="is-current">5</span><span>6</span><span>7</span><span>8</span><span class="is-answered">9</span><span>10</span><span>11</span><span>12</span>
+      </div>
+    </div>
+
+    <div class="preview-result">
+      <div class="preview-result-head"><span>Your section-wise result</span><strong>112 / 150</strong></div>
+      <div class="preview-result-row"><span>Reasoning</span><strong>48/60</strong><div class="meter"><span style="--value: 80%"></span></div></div>
+      <div class="preview-result-row"><span>Quantitative Aptitude</span><strong>21/30</strong><div class="meter"><span style="--value: 70%"></span></div></div>
+      <div class="preview-result-row"><span>General Awareness</span><strong>22/30</strong><div class="meter"><span style="--value: 73%"></span></div></div>
+      <div class="preview-result-row"><span>English + Gujarati</span><strong>21/30</strong><div class="meter"><span style="--value: 70%"></span></div></div>
+    </div>
   </div>
 </section>
 
@@ -183,9 +207,11 @@
 </section>
 
 <section class="section faq-section" id="faq">
-  <div class="section-head">
+  <div class="faq-layout">
+  <div class="section-head faq-head">
     <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">help</span> FAQ</span>
     <h2>Quick answers</h2>
+    <p>Paper pattern, scoring aur diagram questions ke baare me sabse zyada poochhe jaane wale sawaal — jawab chahiye to bas accordion kholo.</p>
   </div>
   <div class="faq-list">
     <details class="faq-item">
@@ -204,6 +230,7 @@
       <summary>Do diagram questions work?</summary>
       <p>Yes. Image-based stems and options from the original papers are preserved and displayed inside the question card.</p>
     </details>
+  </div>
   </div>
 </section>
 

@@ -58,6 +58,36 @@
 
   // Settings now lives on its own /settings page; the gear is a plain link.
 
+  // Header profile menu (logged-in): Profile / Settings / Log out in one menu.
+  var userToggle = document.getElementById("user-menu-toggle");
+  var userMenu = document.getElementById("user-menu");
+  if (userToggle && userMenu) {
+    function closeUserMenu() {
+      userMenu.hidden = true;
+      userToggle.setAttribute("aria-expanded", "false");
+    }
+
+    userToggle.addEventListener("click", function () {
+      userMenu.hidden = !userMenu.hidden;
+      userToggle.setAttribute("aria-expanded", String(!userMenu.hidden));
+    });
+
+    userMenu.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeUserMenu();
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!userMenu.hidden && !event.target.closest(".user-menu-wrap")) closeUserMenu();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !userMenu.hidden) {
+        closeUserMenu();
+        userToggle.focus();
+      }
+    });
+  }
+
   paintSettings();
 
   var snackbar = document.getElementById("snackbar");
