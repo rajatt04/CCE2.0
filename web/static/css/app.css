@@ -3035,10 +3035,16 @@ a.exam-badge {
   margin: 0 0 16px;
 }
 
-.ranking-student {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.ranking-photo-img {
+  width: 34px;
+  height: 34px;
+  vertical-align: middle;
+}
+
+.ranking-default-icon {
+  font-size: 34px;
+  color: var(--md-sys-color-on-surface-variant);
+  vertical-align: middle;
 }
 
 @media (max-width: 560px) {
