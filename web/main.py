@@ -441,7 +441,11 @@ def upload_profile_image(email: str, image_bytes: bytes, content_type: str) -> s
     atlas-credentials.env locally. Raises RuntimeError if not configured
     or the upload fails.
     """
-    cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME") or _env.get("CLOUDINARY_CLOUD_NAME", "")
+    cloud_name = (
+        os.environ.get("CLOUDINARY_CLOUD_NAME")
+        or _env.get("CLOUDINARY_CLOUD_NAME", "")
+        or "evfjeslt"  # public cloud name (appears in image URLs); key/secret stay secret
+    )
     api_key = os.environ.get("CLOUDINARY_API_KEY") or _env.get("CLOUDINARY_API_KEY", "")
     api_secret = os.environ.get("CLOUDINARY_API_SECRET") or _env.get("CLOUDINARY_API_SECRET", "")
     if not (cloud_name and api_key and api_secret):
@@ -558,10 +562,18 @@ async def signup_submit(
             image_url = await run_in_threadpool(
                 upload_profile_image, email, image_bytes, image_type
             )
-        except Exception:
+        except Exception as exc:
+            if "not configured" in str(exc):
+                message = (
+                    "Profile picture upload is not configured on the server yet "
+                    "(Cloudinary credentials missing). You can create the account "
+                    "without a picture for now."
+                )
+            else:
+                message = "Your profile picture could not be uploaded. Please try again, or create the account without a picture."
             return _signup_template(
                 request,
-                "Your profile picture could not be uploaded. Please try again, or create the account without a picture.",
+                message,
                 values,
                 status_code=503,
             )
@@ -645,6 +657,7 @@ def profile_page(request: Request):
         "bad_image": "Profile picture must be a PNG, JPG or WebP image.",
         "image_too_large": "Profile picture is too large — please upload an image up to 2 MB.",
         "image_upload_failed": "Profile picture could not be uploaded. Please try again.",
+        "image_not_configured": "Profile picture upload is not configured on the server yet (Cloudinary credentials missing).",
     }
     return templates.TemplateResponse(
         request=request,
@@ -713,8 +726,9 @@ async def profile_image_submit(request: Request, profile_image: UploadFile | Non
         url = await run_in_threadpool(
             upload_profile_image, current["email"], image_bytes, content_type
         )
-    except Exception:
-        return RedirectResponse("/profile?error=image_upload_failed", status_code=303)
+    except Exception as exc:
+        error = "image_not_configured" if "not configured" in str(exc) else "image_upload_failed"
+        return RedirectResponse(f"/profile?error={error}", status_code=303)
     users_col().update_one(
         {"email": current["email"]},
         {
