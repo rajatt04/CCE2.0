@@ -1,0 +1,95 @@
+===== PAGE 1 =====
+
+===== PAGE 2 =====
+
+===== PAGE 3 =====
+Padua
+#C9EECF
+Bottle Green
+#062B19
+Jewel
+#0F7A4A
+
+===== PAGE 4 =====
+
+===== PAGE 5 =====
+
+===== PAGE 6 =====
+
+===== PAGE 7 =====
+
+===== PAGE 8 =====
+Padua
+HEX
+#C9EECF
+RGB
+201 238 207
+CMYK
+16 0 13 7
+HSL
+130° 52% 86%
+Bottle Green
+HEX
+#062B19
+RGB
+6 43 25
+CMYK
+86 0 42 83
+HSL
+151° 76% 10%
+Jewel
+HEX
+#0F7A4A
+RGB
+15 122 74
+CMYK
+88 0 39 52
+HSL
+153° 78% 27%
+
+===== PAGE 9 =====
+
+===== PAGE 10 =====
+
+===== PAGE 11 =====
+
+===== PAGE 12 =====
+Nunito
+Free for commercial use
+fonts.google.com/download?family=Nunito
+Nunito Sans
+Open Source
+fonts.google.com/download?family=Nunito+Sans
+:root {
+  --font-heading: "Nunito", sans-serif;
+  --font-body: "Nunito Sans", sans-serif;
+  --color-background: #C9EECF;
+  --color-text: #062B19;
+  --color-accent: #0F7A4A;
+}
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+h1, h2, h3 { font-family: var(--font-heading); }
+a { color: var(--color-accent); }
+.button {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+Squarespace
+In Site styles, open Fonts and set headings to Nunito and paragraphs to Nunito Sans. Add the
+three colors under Colors.
+Wix
+In Site design, open Text themes and pick Nunito for headings and Nunito Sans for
+paragraphs.
+Shopify
+In Theme settings, open Typography and pick Nunito for headings and Nunito Sans for body if
+listed, or upload the font files.
+Canva
+In Brand kit, add Nunito and Nunito Sans as brand fonts and the three hex codes as brand
+colors.
+AI builders
+"Use Nunito for headings and Nunito Sans for body text, with background #C9EECF, text
+#062B19 and accent #0F7A4A."

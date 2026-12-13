@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Papers — CCE 2.0{% endblock %}
+{% block description %}Browse all 40 solved GSSSB CCE Tier-1 papers and start a timed bilingual mock test.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">library_books</span> Paper library</span>
+  <h1>Choose your next mock</h1>
+  <p>Every paper has 150 questions, follows the official section weightage, and can be attempted in English or Gujarati.</p>
+
+  <div class="toolbar">
+    <label class="search-field" for="paper-search">
+      <span class="material-symbols-rounded" aria-hidden="true">search</span>
+      <input id="paper-search" type="search" placeholder="Search by paper number, e.g. 12" autocomplete="off">
+    </label>
+    <button class="btn tonal" type="button" id="random-paper">
+      <span class="material-symbols-rounded" aria-hidden="true">shuffle</span>
+      Random paper
+    </button>
+  </div>
+</section>
+
+<section class="papers-section" aria-live="polite">
+  <div class="papers-count" id="papers-count">Loading papers…</div>
+  <div class="papers-grid" id="papers-grid">
+    {% for _ in range(8) %}
+    <div class="card paper-card skeleton" aria-hidden="true">
+      <div class="sk-line sk-short"></div>
+      <div class="sk-line sk-title"></div>
+      <div class="sk-line"></div>
+      <div class="sk-line sk-short"></div>
+      <div class="sk-button"></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="empty-state" id="papers-empty" hidden>
+    <span class="material-symbols-rounded" aria-hidden="true">search_off</span>
+    <h3>No paper found</h3>
+    <p>Try a number between 1 and 40.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/papers.js" defer></script>
+{% endblock %}

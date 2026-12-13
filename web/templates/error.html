@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} — CCE 2.0{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <span class="material-symbols-rounded big-icon" aria-hidden="true">explore_off</span>
+  <h1>{{ status }}</h1>
+  <p>{{ message }}</p>
+  <div class="hero-actions">
+    <a class="btn filled" href="/papers"><span class="material-symbols-rounded" aria-hidden="true">library_books</span> Browse papers</a>
+    <a class="btn outlined" href="/">Go home</a>
+  </div>
+</section>
+{% endblock %}

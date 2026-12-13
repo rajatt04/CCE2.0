@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}CCE 2.0 — GSSSB CCE practice papers, bilingual{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">verified</span>
+      GSSSB · Class-III (Group A &amp; B) · Tier-1
+    </span>
+    <h1>Practice smarter.<br><span class="accent">Score higher.</span></h1>
+    <p class="hero-lead">
+      Forty solved CCE papers, six thousand questions — 4,800 of them in both
+      English and ગુજરાતી, timed like the real exam, with instant section-wise analysis.
+    </p>
+    <div class="hero-actions">
+      <a class="btn filled large" href="/papers">
+        <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+        Start a mock test
+      </a>
+      <a class="btn outlined large" href="#blueprint">
+        See the blueprint
+        <span class="material-symbols-rounded" aria-hidden="true">south</span>
+      </a>
+    </div>
+    <ul class="hero-points">
+      <li><span class="material-symbols-rounded" aria-hidden="true">translate</span> English + ગુજરાતી</li>
+      <li><span class="material-symbols-rounded" aria-hidden="true">timer</span> 2-hour timed mocks</li>
+      <li><span class="material-symbols-rounded" aria-hidden="true">insights</span> Instant analysis</li>
+    </ul>
+  </div>
+
+  <aside class="hero-card" aria-label="Tier-1 paper blueprint">
+    <div class="hero-card-head">
+      <div>
+        <span class="overline">Tier-1 blueprint</span>
+        <h2>150 questions · 150 marks</h2>
+      </div>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">schedule</span> 2 hours</span>
+    </div>
+
+    <div class="blueprint">
+      <div class="blueprint-row">
+        <div class="blueprint-label"><span>English</span><strong>15</strong></div>
+        <div class="meter"><span style="--value: 10%"></span></div>
+      </div>
+      <div class="blueprint-row">
+        <div class="blueprint-label"><span>Gujarati</span><strong>15</strong></div>
+        <div class="meter"><span style="--value: 10%"></span></div>
+      </div>
+      <div class="blueprint-row">
+        <div class="blueprint-label"><span>General Awareness</span><strong>30</strong></div>
+        <div class="meter"><span style="--value: 20%"></span></div>
+      </div>
+      <div class="blueprint-row">
+        <div class="blueprint-label"><span>Quantitative Aptitude</span><strong>30</strong></div>
+        <div class="meter"><span style="--value: 20%"></span></div>
+      </div>
+      <div class="blueprint-row">
+        <div class="blueprint-label"><span>Reasoning</span><strong>60</strong></div>
+        <div class="meter"><span style="--value: 40%"></span></div>
+      </div>
+    </div>
+
+    <div class="hero-card-foot">
+      <span class="chip"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span> 120 bilingual questions</span>
+      <span class="chip"><span class="material-symbols-rounded" aria-hidden="true">image</span> Diagram questions</span>
+    </div>
+  </aside>
+</section>
+
+<section class="stats-band" aria-label="Question bank statistics">
+  <div class="stat">
+    <strong>{% if stats %}{{ "{:,}".format(stats.papers) }}{% else %}40{% endif %}</strong>
+    <span>Solved papers</span>
+  </div>
+  <div class="stat">
+    <strong>{% if stats %}{{ "{:,}".format(stats.questions) }}{% else %}6,000{% endif %}</strong>
+    <span>Questions</span>
+  </div>
+  <div class="stat">
+    <strong>{% if stats %}{{ "{:,}".format(stats.bilingual) }}{% else %}4,800{% endif %}</strong>
+    <span>Bilingual questions</span>
+  </div>
+  <div class="stat">
+    <strong>{% if stats %}{{ "{:,}".format(stats.active) }}{% else %}5,990{% endif %}</strong>
+    <span>Active &amp; scored</span>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span> Why CCE 2.0</span>
+    <h2>Everything you need to crack Tier-1</h2>
+    <p>Built around the real paper structure, not generic question dumps.</p>
+  </div>
+
+  <div class="feature-grid">
+    <article class="card feature-card">
+      <span class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">timer</span></span>
+      <h3>Timed, exam-like mocks</h3>
+      <p>Two-hour countdown, question palette, mark-for-review and auto-submit — close to the real OMR experience.</p>
+    </article>
+    <article class="card feature-card">
+      <span class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">translate</span></span>
+      <h3>Bilingual by design</h3>
+      <p>Switch any question between English and Gujarati. Translation and language questions behave exactly like the paper.</p>
+    </article>
+    <article class="card feature-card">
+      <span class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">donut_small</span></span>
+      <h3>Section-wise analysis</h3>
+      <p>See correct, wrong and unattempted counts for English, Gujarati, General Awareness, Aptitude and Reasoning.</p>
+    </article>
+    <article class="card feature-card">
+      <span class="feature-icon"><span class="material-symbols-rounded" aria-hidden="true">fact_check</span></span>
+      <h3>Answer-by-answer review</h3>
+      <p>After submitting, revisit every question with your choice and the correct option, including diagram-based questions.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section split-section" id="blueprint">
+  <div class="split-copy">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span> Blueprint</span>
+    <h2>Weightage that matches the syllabus</h2>
+    <p>
+      Every practice paper follows the official Tier-1 structure: 15 English, 15 Gujarati,
+      30 General Awareness, 30 Quantitative Aptitude and 60 Reasoning questions.
+      Section order and counts are preserved from the original papers.
+    </p>
+    <ul class="check-list">
+      <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> 150 questions · 150 marks</li>
+      <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> 120 questions in both languages</li>
+      <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Diagram-based questions rendered as images</li>
+      <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Officially ignored questions excluded from scoring</li>
+    </ul>
+    <a class="btn filled" href="/papers">Browse all 40 papers <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+  </div>
+
+  <div class="card blueprint-card" aria-label="Section weightage">
+    <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60</strong><div class="meter"><span style="--value: 40%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30</strong><div class="meter"><span style="--value: 20%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">General Awareness</span><strong>30</strong><div class="meter"><span style="--value: 20%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">English</span><strong>15</strong><div class="meter"><span style="--value: 10%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15</strong><div class="meter"><span style="--value: 10%"></span></div></div>
+    <div class="weight-total"><span>Total</span><strong>150 marks</strong></div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">route</span> How it works</span>
+    <h2>Three steps to your next mock</h2>
+  </div>
+  <ol class="steps">
+    <li class="card step-card">
+      <span class="step-number">1</span>
+      <h3>Pick a paper</h3>
+      <p>Choose any of the 40 solved papers. Each one is a complete 150-question Tier-1 set.</p>
+    </li>
+    <li class="card step-card">
+      <span class="step-number">2</span>
+      <h3>Attempt in your language</h3>
+      <p>Use the EN / ગુ toggle at any time. The timer keeps running while you solve.</p>
+    </li>
+    <li class="card step-card">
+      <span class="step-number">3</span>
+      <h3>Review and improve</h3>
+      <p>Submit to get your score, accuracy and section breakdown, then study each answer.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="section faq-section" id="faq">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">help</span> FAQ</span>
+    <h2>Quick answers</h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary>Are the papers in English, Gujarati or both?</summary>
+      <p>Each paper has 120 bilingual questions, 14 English-only and 16 Gujarati-only (the English section’s translation item is Gujarati-only). Use the EN / ગુ switch during a test.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Is there negative marking?</summary>
+      <p>This practice app scores +1 for a correct answer and 0 for a wrong or unattempted answer — no negative marking is applied. Check the official GSSSB notification for the exact rule used in the real exam.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What about ignored questions?</summary>
+      <p>Some source questions are officially marked as ignored. They still appear in the paper for completeness but are excluded from your score and shown as “Not scored”.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Do diagram questions work?</summary>
+      <p>Yes. Image-based stems and options from the original papers are preserved and displayed inside the question card.</p>
+    </details>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div>
+    <h2>Ready for your first mock?</h2>
+    <p>Start with Paper 1 or jump to any paper in the library.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn filled large" href="/paper/1"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start Paper 1</a>
+    <a class="btn outlined large" href="/papers">All papers</a>
+  </div>
+</section>
+{% endblock %}

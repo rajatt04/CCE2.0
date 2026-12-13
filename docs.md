@@ -39,10 +39,16 @@ can consume it.
 ```
 CCE2.0/
 ├── docs.md                      ← this file
+├── README.md                    ← quick start + website overview
+├── requirements.txt             ← FastAPI/Uvicorn/Jinja2/PyMongo pins
 ├── .gitignore                   ← secrets / local data / PDFs excluded
 ├── Syllabus.pdf                 ← official syllabus
 ├── atlas-credentials.env        ← MongoDB Atlas credentials (do NOT commit)
 ├── cce1_0_papers/               ← source PDFs: P1.pdf … P40.pdf
+├── web/                         ← website (FastAPI + Jinja + vanilla JS)
+│   ├── main.py                  ← pages, paper API, server-side scoring
+│   ├── templates/               ← base, home, papers, test, error
+│   └── static/                  ← Material 3 CSS, JS, favicon
 ├── backup/
 │   └── data/                    ← local backup (moved out of the live path)
 │       ├── paper_1.json … paper_40.json   ← extracted question bank (bilingual)
@@ -55,6 +61,7 @@ CCE2.0/
     ├── import_mongodb.py        ← JSON → MongoDB (cce2_0)
     ├── check_all_data.py        ← full JSON ↔ MongoDB integrity check
     ├── check_source_vs_json.py  ← re-parse PDFs and compare with JSON
+    ├── check_web_api.py         ← smoke-test every website API endpoint
     ├── verify_mongodb.py        ← DB counts / indexes / URLs report
     ├── verify_images_mongo.py   ← image reference deep check
     ├── stats.py                 ← data statistics for documentation
@@ -115,7 +122,9 @@ Converts one solved PDF into a structured JSON file.
 | Q16–Q30 | Gujarati only |
 | Q31–Q150 | English + Gujarati (bilingual) |
 
-Each paper therefore has **120 bilingual questions** (plus 15 English-only and 15 Gujarati-only).
+Each paper therefore has **120 bilingual questions**, **14 English-only** (Q1–Q14)
+and **16 Gujarati-only** (Q15–Q30). Q15 sits in the English section but is an
+English→Gujarati translation task, so its prompt is Gujarati-only in the source.
 
 ### 3.3 Run
 
@@ -485,14 +494,88 @@ Expected final line: `ALL CHECKS PASSED - data is fully consistent`.
 
 ---
 
-## 12. Next steps
+## 12. Website
+
+The website lives in `web/` and reads directly from MongoDB `cce2_0`.
+Images are loaded from Cloudinary URLs stored in each question.
+
+### 12.1 Stack
+
+| Layer | Choice |
+|---|---|
+| Server | FastAPI + Uvicorn |
+| Templates | Jinja2 (server-rendered shell) |
+| Data | PyMongo → MongoDB Atlas |
+| Styling | Hand-written Material 3 tokens + components |
+| Icons | Material Symbols Rounded |
+| Fonts | Nunito (headings) · Nunito Sans (body) · Noto Sans Gujarati |
+
+### 12.2 Pages
+
+| Route | Description |
+|---|---|
+| `/` | Landing page: blueprint, features, how it works, FAQ |
+| `/papers` | Paper library with number search and “random paper” |
+| `/paper/{n}` | Timed player: timer, palette, mark for review, result |
+| `/error` | Styled 404/error page |
+
+### 12.3 API
+
+| Route | Notes |
+|---|---|
+| `GET /api/health` | Mongo ping |
+| `GET /api/papers` | 40 paper summaries + `durationSeconds` |
+| `GET /api/papers/{n}` | Sections + questions, **all answer fields removed** |
+| `POST /api/papers/{n}/submit` | Scores answers server-side, returns review map |
+
+Scoring rules:
+
+- +1 for a correct answer, 0 for wrong or unattempted.
+- Questions with `status: "ignored"` are never scored and appear as “Not scored”.
+- The English `answer_index` is used for the 5 `answer_mismatch` questions
+  (policy still open — see §9.1).
+- `elapsed_seconds` is reported but does not affect scoring.
+
+### 12.4 UI details
+
+- Light/dark theme stored in `localStorage` (`cce.theme`).
+- Question language toggle (`EN` / `ગુ`) stored in `cce.lang`; questions without a
+  Gujarati copy fall back to the source text automatically.
+- Keyboard shortcuts: `1`–`4` answer, `M` mark, `←`/`→` navigate.
+- Timer auto-submits at zero; the palette is a bottom sheet below 1080 px.
+- Answer review is grouped by section and rendered with `textContent` (no HTML
+  injection from question data).
+
+### 12.5 Run
+
+```powershell
+python -m pip install -r requirements.txt
+python -m uvicorn web.main:app --reload
+# http://127.0.0.1:8000
+```
+
+Environment: `MONGODB_URI` (or `atlas-credentials.env`), `MONGODB_DB` (default
+`cce2_0`), `EXAM_DURATION_SECONDS` (default `7200`).
+
+API smoke test (server must be running):
+
+```powershell
+$env:WEB_BASE="http://127.0.0.1:8000"; python scripts/check_web_api.py
+```
+
+It checks all 40 papers for correct section counts, 1–150 numbering, no leaked
+answer fields and server-side scoring.
+
+---
+
+## 13. Next steps
 
 1. Decide the policy for the 5 answer-mismatch questions (§9.1).
-2. Build the **CCE 2.0 app/website** on top of MongoDB:
-   - paper list, timed test mode, section-wise practice
-   - bilingual UI toggle using the `_gu` fields
-   - scoring that skips `ignored` questions
-   - review screen with explanations (if added later)
-3. Generate the new **CCE 2.0 paper set** (fresh questions aligned to the syllabus)
+2. Generate the new **CCE 2.0 paper set** (fresh questions aligned to the syllabus)
    plus PDF export.
-4. Topic/tagging pass for analytics and adaptive practice.
+3. Topic/tagging pass for analytics and adaptive practice.
+4. Optional website upgrades:
+   - user accounts + saved attempt history (currently attempts are client-only)
+   - section-wise practice mode and de-duplicated random mocks (§9.3)
+   - explanations, bookmarks and performance trends
+   - deploy behind HTTPS (e.g. Render/Fly) with Atlas IP allow-listing
