@@ -109,6 +109,251 @@
   --md-sys-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
+/* Colour palettes (Settings → Theme). Green is the default :root above;
+   each palette re-themes the same roles for light, and again for dark. */
+:root[data-palette="blue"] {
+  --brand-jewel: #1b66c9;
+  --brand-padua: #d3e3fd;
+  --brand-bottle: #041e49;
+  --md-sys-color-primary: #1b66c9;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d3e3fd;
+  --md-sys-color-on-primary-container: #041e49;
+  --md-sys-color-secondary: #455f87;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #d7e5fa;
+  --md-sys-color-on-secondary-container: #071c36;
+  --md-sys-color-background: #d3e3fd;
+  --md-sys-color-on-background: #041e49;
+  --md-sys-color-surface: #f8faff;
+  --md-sys-color-on-surface: #041e49;
+  --md-sys-color-surface-variant: #dfe7f2;
+  --md-sys-color-on-surface-variant: #424a59;
+  --md-sys-color-outline-variant: #c2cdd9;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #eef3fb;
+  --md-sys-color-surface-container: #e2eaf6;
+  --md-sys-color-surface-container-high: #d7e2f1;
+  --md-sys-color-surface-container-highest: #cbd9ec;
+  --md-sys-color-inverse-surface: #041e49;
+  --md-sys-color-inverse-on-surface: #e8eef9;
+  --md-sys-color-inverse-primary: #a8c7fa;
+}
+
+:root[data-theme="dark"][data-palette="blue"] {
+  --brand-jewel: #a8c7fa;
+  --brand-padua: #12467f;
+  --brand-bottle: #d3e3fd;
+  --md-sys-color-primary: #a8c7fa;
+  --md-sys-color-on-primary: #0a305f;
+  --md-sys-color-primary-container: #12467f;
+  --md-sys-color-on-primary-container: #d3e3fd;
+  --md-sys-color-secondary: #b9d1f5;
+  --md-sys-color-on-secondary: #12305a;
+  --md-sys-color-secondary-container: #2f4a73;
+  --md-sys-color-on-secondary-container: #d7e5fa;
+  --md-sys-color-background: #060f1e;
+  --md-sys-color-on-background: #d3e3fd;
+  --md-sys-color-surface: #0a1626;
+  --md-sys-color-on-surface: #d3e3fd;
+  --md-sys-color-surface-variant: #263750;
+  --md-sys-color-on-surface-variant: #c0cbdd;
+  --md-sys-color-outline-variant: #3a4c68;
+  --md-sys-color-surface-container-lowest: #040a14;
+  --md-sys-color-surface-container-low: #0d1c30;
+  --md-sys-color-surface-container: #122539;
+  --md-sys-color-surface-container-high: #182f47;
+  --md-sys-color-surface-container-highest: #1e3854;
+  --md-sys-color-inverse-surface: #d3e3fd;
+  --md-sys-color-inverse-on-surface: #041e49;
+  --md-sys-color-inverse-primary: #1b66c9;
+}
+
+:root[data-palette="violet"] {
+  --brand-jewel: #6d4ac8;
+  --brand-padua: #e4d9fd;
+  --brand-bottle: #2a1065;
+  --md-sys-color-primary: #6d4ac8;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #e4d9fd;
+  --md-sys-color-on-primary-container: #2a1065;
+  --md-sys-color-secondary: #625b8a;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #e3ddfb;
+  --md-sys-color-on-secondary-container: #1a1540;
+  --md-sys-color-background: #e4d9fd;
+  --md-sys-color-on-background: #2a1065;
+  --md-sys-color-surface: #fbf8ff;
+  --md-sys-color-on-surface: #2a1065;
+  --md-sys-color-surface-variant: #e2ddf3;
+  --md-sys-color-on-surface-variant: #48435f;
+  --md-sys-color-outline-variant: #c9c2dc;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f3eefc;
+  --md-sys-color-surface-container: #eae3f9;
+  --md-sys-color-surface-container-high: #e0d7f3;
+  --md-sys-color-surface-container-highest: #d5cbed;
+  --md-sys-color-inverse-surface: #2a1065;
+  --md-sys-color-inverse-on-surface: #efe9fb;
+  --md-sys-color-inverse-primary: #cbb8ff;
+}
+
+:root[data-theme="dark"][data-palette="violet"] {
+  --brand-jewel: #cbb8ff;
+  --brand-padua: #4f2aa8;
+  --brand-bottle: #e9ddff;
+  --md-sys-color-primary: #cbb8ff;
+  --md-sys-color-on-primary: #381e72;
+  --md-sys-color-primary-container: #4f2aa8;
+  --md-sys-color-on-primary-container: #e9ddff;
+  --md-sys-color-secondary: #c8c1ec;
+  --md-sys-color-on-secondary: #2c2560;
+  --md-sys-color-secondary-container: #443a78;
+  --md-sys-color-on-secondary-container: #e3ddfb;
+  --md-sys-color-background: #120826;
+  --md-sys-color-on-background: #e9ddff;
+  --md-sys-color-surface: #1a0f33;
+  --md-sys-color-on-surface: #e9ddff;
+  --md-sys-color-surface-variant: #332a56;
+  --md-sys-color-on-surface-variant: #cbc4e6;
+  --md-sys-color-outline-variant: #4c4470;
+  --md-sys-color-surface-container-lowest: #0e0620;
+  --md-sys-color-surface-container-low: #20143f;
+  --md-sys-color-surface-container: #281a4d;
+  --md-sys-color-surface-container-high: #32225c;
+  --md-sys-color-surface-container-highest: #3b2a6b;
+  --md-sys-color-inverse-surface: #e9ddff;
+  --md-sys-color-inverse-on-surface: #2a1065;
+  --md-sys-color-inverse-primary: #6d4ac8;
+}
+
+:root[data-palette="crimson"] {
+  --brand-jewel: #c03434;
+  --brand-padua: #ffdad4;
+  --brand-bottle: #3d0605;
+  --md-sys-color-primary: #c03434;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffdad4;
+  --md-sys-color-on-primary-container: #3d0605;
+  --md-sys-color-secondary: #8a4f4a;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #ffdad3;
+  --md-sys-color-on-secondary-container: #33100d;
+  --md-sys-color-background: #ffdad4;
+  --md-sys-color-on-background: #3d0605;
+  --md-sys-color-surface: #fff8f6;
+  --md-sys-color-on-surface: #3d0605;
+  --md-sys-color-surface-variant: #f2dcd7;
+  --md-sys-color-on-surface-variant: #58413d;
+  --md-sys-color-outline-variant: #d8c2bc;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #fbf0ec;
+  --md-sys-color-surface-container: #f6e3dd;
+  --md-sys-color-surface-container-high: #eed2cb;
+  --md-sys-color-surface-container-highest: #e5c1b9;
+  --md-sys-color-inverse-surface: #3d0605;
+  --md-sys-color-inverse-on-surface: #fbe9e4;
+  --md-sys-color-inverse-primary: #ffb59d;
+}
+
+:root[data-theme="dark"][data-palette="crimson"] {
+  --brand-jewel: #ffb59d;
+  --brand-padua: #7c2d14;
+  --brand-bottle: #ffdad4;
+  --md-sys-color-primary: #ffb59d;
+  --md-sys-color-on-primary: #5f1500;
+  --md-sys-color-primary-container: #7c2d14;
+  --md-sys-color-on-primary-container: #ffdad4;
+  --md-sys-color-secondary: #eabcb3;
+  --md-sys-color-on-secondary: #4d2a24;
+  --md-sys-color-secondary-container: #6b4039;
+  --md-sys-color-on-secondary-container: #ffdad3;
+  --md-sys-color-background: #1a0b08;
+  --md-sys-color-on-background: #ffdad4;
+  --md-sys-color-surface: #241210;
+  --md-sys-color-on-surface: #ffdad4;
+  --md-sys-color-surface-variant: #4a322d;
+  --md-sys-color-on-surface-variant: #decbc4;
+  --md-sys-color-outline-variant: #63504b;
+  --md-sys-color-surface-container-lowest: #150807;
+  --md-sys-color-surface-container-low: #2d1713;
+  --md-sys-color-surface-container: #381c17;
+  --md-sys-color-surface-container-high: #44241e;
+  --md-sys-color-surface-container-highest: #4f2b24;
+  --md-sys-color-inverse-surface: #ffdad4;
+  --md-sys-color-inverse-on-surface: #3d0605;
+  --md-sys-color-inverse-primary: #c03434;
+}
+
+:root[data-palette="teal"] {
+  --brand-jewel: #0e7c86;
+  --brand-padua: #aee9ef;
+  --brand-bottle: #00363d;
+  --md-sys-color-primary: #0e7c86;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #aee9ef;
+  --md-sys-color-on-primary-container: #00363d;
+  --md-sys-color-secondary: #3f666c;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #b4e6ec;
+  --md-sys-color-on-secondary-container: #042327;
+  --md-sys-color-background: #aee9ef;
+  --md-sys-color-on-background: #00363d;
+  --md-sys-color-surface: #f4fbfb;
+  --md-sys-color-on-surface: #00363d;
+  --md-sys-color-surface-variant: #d7e8ea;
+  --md-sys-color-on-surface-variant: #3d4c4f;
+  --md-sys-color-outline-variant: #bdd0d3;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #ecf5f6;
+  --md-sys-color-surface-container: #e0f1f3;
+  --md-sys-color-surface-container-high: #d3e7ea;
+  --md-sys-color-surface-container-highest: #c6dde1;
+  --md-sys-color-inverse-surface: #00363d;
+  --md-sys-color-inverse-on-surface: #e1f3f5;
+  --md-sys-color-inverse-primary: #7bd3de;
+}
+
+:root[data-theme="dark"][data-palette="teal"] {
+  --brand-jewel: #7bd3de;
+  --brand-padua: #004b54;
+  --brand-bottle: #aee9ef;
+  --md-sys-color-primary: #7bd3de;
+  --md-sys-color-on-primary: #00363d;
+  --md-sys-color-primary-container: #004b54;
+  --md-sys-color-on-primary-container: #aee9ef;
+  --md-sys-color-secondary: #a9ced4;
+  --md-sys-color-on-secondary: #07363c;
+  --md-sys-color-secondary-container: #27484e;
+  --md-sys-color-on-secondary-container: #b4e6ec;
+  --md-sys-color-background: #04191c;
+  --md-sys-color-on-background: #aee9ef;
+  --md-sys-color-surface: #072327;
+  --md-sys-color-on-surface: #aee9ef;
+  --md-sys-color-surface-variant: #214147;
+  --md-sys-color-on-surface-variant: #b9ced1;
+  --md-sys-color-outline-variant: #37575e;
+  --md-sys-color-surface-container-lowest: #031517;
+  --md-sys-color-surface-container-low: #0a2c31;
+  --md-sys-color-surface-container: #0f353c;
+  --md-sys-color-surface-container-high: #144047;
+  --md-sys-color-surface-container-highest: #194b53;
+  --md-sys-color-inverse-surface: #aee9ef;
+  --md-sys-color-inverse-on-surface: #00363d;
+  --md-sys-color-inverse-primary: #0e7c86;
+}
+
+/* Font choices (Settings → Fonts). Gujarati falls back to Noto Sans Gujarati. */
+:root[data-font="poppins"] {
+  --font-heading: "Poppins", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-body: "Poppins", "Noto Sans Gujarati", system-ui, sans-serif;
+}
+
+:root[data-font="inter"] {
+  --font-heading: "Inter", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Gujarati", system-ui, sans-serif;
+}
+
 /* ==========================================================================
    Reset & base
    ========================================================================== */
@@ -468,6 +713,99 @@ button {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   box-shadow: var(--md-sys-elevation-1);
+}
+
+/* Settings dropdown (gear icon in the app bar) */
+.settings-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.settings-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--shape-lg);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--md-sys-elevation-3);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.settings-row-col {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.settings-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--md-sys-color-on-surface);
+}
+
+.settings-label .material-symbols-rounded {
+  font-size: 20px;
+  color: var(--md-sys-color-primary);
+}
+
+.settings-current {
+  padding: 1px 9px;
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.settings-segmented button {
+  min-width: 44px;
+  padding: 0 10px;
+}
+
+.palette-swatches {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.palette-swatch {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--swatch);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.palette-swatch:hover {
+  transform: scale(1.08);
+}
+
+.palette-swatch[aria-pressed="true"] {
+  border-color: var(--md-sys-color-on-surface);
+  box-shadow: 0 0 0 2px var(--md-sys-color-surface-container-lowest),
+    0 0 0 4px var(--md-sys-color-on-surface);
 }
 
 /* ==========================================================================

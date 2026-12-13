@@ -10,14 +10,16 @@
   <link rel="icon" href="/static/favicon.svg?v=3" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/app.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css?v=5">
   <script>
     (function () {
       try {
         var stored = localStorage.getItem("cce.theme");
         var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = stored || (dark ? "dark" : "light");
+        document.documentElement.dataset.palette = localStorage.getItem("cce.palette") || "green";
+        document.documentElement.dataset.font = localStorage.getItem("cce.font") || "nunito";
       } catch (e) { /* ignore */ }
     })();
   </script>
@@ -51,9 +53,38 @@
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="gu" aria-pressed="false">ગુ</button>
     </div>
-    <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode">
-      <span class="material-symbols-rounded" data-theme-icon aria-hidden="true">dark_mode</span>
-    </button>
+    <div class="settings-wrap">
+      <button class="icon-button" type="button" id="settings-toggle" aria-label="Settings" aria-expanded="false" aria-haspopup="dialog">
+        <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+      </button>
+      <div class="settings-panel" id="settings-panel" hidden role="dialog" aria-label="Appearance settings">
+        <div class="settings-row">
+          <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span> Dark mode</span>
+          <div class="segmented settings-segmented" role="group" aria-label="Theme mode">
+            <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+            <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+        <div class="settings-row settings-row-col">
+          <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">palette</span> Theme <span class="settings-current" id="current-palette-name">Green</span></span>
+          <div class="palette-swatches" role="group" aria-label="Color palette">
+            <button type="button" class="palette-swatch" data-set-palette="green" style="--swatch:#0f7a4a" aria-label="Green theme" title="Green"></button>
+            <button type="button" class="palette-swatch" data-set-palette="blue" style="--swatch:#1b66c9" aria-label="Blue theme" title="Blue"></button>
+            <button type="button" class="palette-swatch" data-set-palette="violet" style="--swatch:#6d4ac8" aria-label="Violet theme" title="Violet"></button>
+            <button type="button" class="palette-swatch" data-set-palette="crimson" style="--swatch:#c03434" aria-label="Crimson theme" title="Crimson"></button>
+            <button type="button" class="palette-swatch" data-set-palette="teal" style="--swatch:#0e7c86" aria-label="Teal theme" title="Teal"></button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">text_fields</span> Fonts</span>
+          <div class="segmented settings-segmented" role="group" aria-label="Font">
+            <button type="button" data-set-font="nunito" aria-pressed="true">Nunito</button>
+            <button type="button" data-set-font="poppins" aria-pressed="false">Poppins</button>
+            <button type="button" data-set-font="inter" aria-pressed="false">Inter</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <button class="icon-button palette-toggle" type="button" id="palette-toggle" aria-label="Open question palette" aria-expanded="false">
       <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
     </button>
@@ -200,7 +231,7 @@
 <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 <div class="scrim" id="palette-scrim" hidden></div>
 
-<script src="/static/js/app.js" defer></script>
+<script src="/static/js/app.js?v=2" defer></script>
 <script src="/static/js/test.js?v=3" defer></script>
 </body>
 </html>
