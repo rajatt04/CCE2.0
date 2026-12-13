@@ -46,6 +46,20 @@
         <span class="material-symbols-rounded" aria-hidden="true">verified_user</span>
         <span>GSSSB CCE</span>
       </span>
+      {% if current_user %}
+      <span class="exam-badge" title="{{ current_user.email }}">
+        <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
+        <span>{{ current_user.name }}</span>
+      </span>
+      <form class="logout-form" method="post" action="/logout">
+        <button class="btn text" type="submit">Log out</button>
+      </form>
+      {% else %}
+      <a class="btn filled" href="/login">
+        <span class="material-symbols-rounded" aria-hidden="true">login</span>
+        Sign In
+      </a>
+      {% endif %}
       <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle dark mode">
         <span class="material-symbols-rounded" data-theme-icon aria-hidden="true">dark_mode</span>
       </button>

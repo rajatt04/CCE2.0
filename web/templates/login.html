@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CCE 2.0 mock tests{% endblock %}
+{% block description %}Sign in to access the CCE 2.0 paper library.{% endblock %}
+
+{% block content %}
+<section class="login-section">
+  <div class="login-card">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+      Members only
+    </span>
+    <h1>Sign in</h1>
+    <p>Use your email and password to open the paper library. After signing in you will be taken straight to the papers.</p>
+
+    {% if error %}
+    <p class="login-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="login-form" method="post" action="/login">
+      <label class="login-field">
+        <span>Email</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+          <input type="email" name="email" required autocomplete="username" placeholder="you@example.com">
+        </span>
+      </label>
+      <label class="login-field">
+        <span>Password</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+          <input type="password" name="password" required autocomplete="current-password" placeholder="Your password">
+        </span>
+      </label>
+      <button class="btn filled large wide" type="submit">
+        <span class="material-symbols-rounded" aria-hidden="true">login</span>
+        Sign In
+      </button>
+    </form>
+  </div>
+</section>
+{% endblock %}

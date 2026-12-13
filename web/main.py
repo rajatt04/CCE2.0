@@ -13,15 +13,18 @@ and serves:
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import os
 import re
 import time
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote_plus, unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qs, quote_plus, unquote, urlsplit, urlunsplit
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -114,6 +117,77 @@ def questions_col() -> Collection:
     return db()["questions"]
 
 
+def users_col() -> Collection:
+    return db()["users"]
+
+
+# ---------------------------------------------------------------------------
+# Auth (stdlib only: PBKDF2 password check + HMAC-signed session cookie)
+# ---------------------------------------------------------------------------
+
+SESSION_SECRET = os.environ.get("SESSION_SECRET", "cce2.0-dev-secret-change-me")
+SESSION_COOKIE = "cce_session"
+SESSION_MAX_AGE = 7 * 24 * 60 * 60  # 7 days
+
+
+def _sign(payload: str) -> str:
+    return hmac.new(
+        SESSION_SECRET.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+
+
+def make_session_token(email: str) -> str:
+    expiry = int(time.time()) + SESSION_MAX_AGE
+    payload = f"{email}|{expiry}"
+    encoded = base64.urlsafe_b64encode(payload.encode("utf-8")).decode("ascii")
+    return f"{encoded}.{_sign(payload)}"
+
+
+def read_session_email(token: str | None) -> str | None:
+    if not token or "." not in token:
+        return None
+    encoded, signature = token.rsplit(".", 1)
+    try:
+        payload = base64.urlsafe_b64decode(encoded.encode("ascii")).decode("utf-8")
+        email, expiry = payload.rsplit("|", 1)
+        if int(expiry) < int(time.time()):
+            return None
+    except Exception:
+        return None
+    if not hmac.compare_digest(signature, _sign(payload)):
+        return None
+    return email
+
+
+def get_current_user(request: Request) -> dict[str, Any] | None:
+    email = read_session_email(request.cookies.get(SESSION_COOKIE))
+    if not email:
+        return None
+    try:
+        user = users_col().find_one({"email": email}, {"_id": 0, "email": 1, "name": 1})
+    except Exception:
+        return None
+    if not user:
+        return None
+    return {"email": user["email"], "name": user.get("name") or user["email"].split("@")[0]}
+
+
+def authenticate(email: str, password: str) -> dict[str, Any] | None:
+    email = email.strip().lower()
+    try:
+        user = users_col().find_one({"email": email})
+    except Exception:
+        return None
+    if not user or user.get("status") == "disabled":
+        return None
+    salt = bytes.fromhex(user["salt"])
+    iterations = int(user.get("iterations", 600_000))
+    candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations).hex()
+    if not hmac.compare_digest(candidate, user["password_hash"]):
+        return None
+    return {"email": user["email"], "name": user.get("name") or email.split("@")[0]}
+
+
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
@@ -184,21 +258,29 @@ def home(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="home.html",
-        context={"active_page": "home", "stats": stats},
+        context={
+            "active_page": "home",
+            "stats": stats,
+            "current_user": get_current_user(request),
+        },
     )
 
 
 @app.get("/papers", response_class=HTMLResponse)
 def papers_page(request: Request):
+    if not get_current_user(request):
+        return RedirectResponse("/login", status_code=302)
     return templates.TemplateResponse(
         request=request,
         name="papers.html",
-        context={"active_page": "papers"},
+        context={"active_page": "papers", "current_user": get_current_user(request)},
     )
 
 
 @app.get("/paper/{number}", response_class=HTMLResponse)
 def test_page(request: Request, number: int):
+    if not get_current_user(request):
+        return RedirectResponse("/login", status_code=302)
     paper = require_paper(number)
     return templates.TemplateResponse(
         request=request,
@@ -207,8 +289,56 @@ def test_page(request: Request, number: int):
             "paper": paper,
             "duration_seconds": DURATION_SECONDS,
             "active_page": "papers",
+            "current_user": get_current_user(request),
         },
     )
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page(request: Request):
+    if get_current_user(request):
+        return RedirectResponse("/papers", status_code=302)
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"active_page": "", "current_user": None, "error": None},
+    )
+
+
+@app.post("/login")
+async def login_submit(request: Request):
+    form = parse_qs((await request.body()).decode("utf-8"))
+    email = form.get("email", [""])[0]
+    password = form.get("password", [""])[0]
+    user = authenticate(email, password)
+    if not user:
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={
+                "active_page": "",
+                "current_user": None,
+                "error": "Invalid email or password. Please try again.",
+            },
+            status_code=401,
+        )
+    response = RedirectResponse("/papers", status_code=303)
+    response.set_cookie(
+        SESSION_COOKIE,
+        make_session_token(user["email"]),
+        max_age=SESSION_MAX_AGE,
+        path="/",
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+@app.post("/logout")
+def logout():
+    response = RedirectResponse("/", status_code=303)
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return response
 
 
 @app.exception_handler(HTTPException)
@@ -218,7 +348,12 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         return templates.TemplateResponse(
             request=request,
             name="error.html",
-            context={"active_page": "", "status": exc.status_code, "message": exc.detail},
+            context={
+                "active_page": "",
+                "status": exc.status_code,
+                "message": exc.detail,
+                "current_user": get_current_user(request),
+            },
             status_code=exc.status_code,
         )
     return JSONResponse(

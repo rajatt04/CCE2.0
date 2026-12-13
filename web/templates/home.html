@@ -14,10 +14,17 @@
       English and ગુજરાતી, timed like the real exam, with instant section-wise analysis.
     </p>
     <div class="hero-actions">
+      {% if current_user %}
       <a class="btn filled large" href="/papers">
         <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
         Start a mock test
       </a>
+      {% else %}
+      <a class="btn filled large" href="/login">
+        <span class="material-symbols-rounded" aria-hidden="true">login</span>
+        Sign In to start
+      </a>
+      {% endif %}
       <a class="btn outlined large" href="#blueprint">
         See the blueprint
         <span class="material-symbols-rounded" aria-hidden="true">south</span>
