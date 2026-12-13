@@ -613,7 +613,9 @@ button {
 .settings-page-section {
   width: min(840px, 100%);
   margin: 0 auto;
-  padding: 24px var(--gutter) 56px;
+  /* Same header/footer breathing room as the profile screen
+     (.profile-section: 48px top, 96px bottom). */
+  padding: 48px var(--gutter) 96px;
 }
 
 .settings-page-section .settings-dialog {
