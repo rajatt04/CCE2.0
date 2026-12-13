@@ -4538,6 +4538,11 @@ td.rank-submitted {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.exam-vacancy-table th:last-child,
+.exam-vacancy-table td:last-child {
+  white-space: nowrap;
+}
+
 .exam-links {
   display: flex;
   flex-wrap: wrap;
@@ -4585,6 +4590,61 @@ td.rank-submitted {
   font-weight: 700;
 }
 
+/* Exam mobile: Group A Mains merges to 3 columns, Group B marks stay on
+   the subject row, anchor pills become one scrollable row */
+@media (max-width: 640px) {
+  .exam-groupa-table .exam-col-paper,
+  .exam-groupa-table .exam-col-medium {
+    display: none;
+  }
+
+  .exam-groupa-table .exam-col-subject::before {
+    content: attr(data-paper);
+    display: block;
+    font-weight: 800;
+  }
+
+  .exam-groupa-table .exam-col-duration {
+    white-space: nowrap;
+  }
+
+  .exam-groupa-table .exam-col-duration::after {
+    content: " · " attr(data-medium);
+  }
+
+  .exam-mains-b .exam-row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .exam-mains-b .exam-row > span {
+    flex: 1 1 auto;
+  }
+
+  .exam-mains-b .exam-row > strong {
+    flex: none;
+    padding-top: 1px;
+    white-space: nowrap;
+  }
+
+  .exam-anchors {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .exam-anchors::-webkit-scrollbar {
+    display: none;
+  }
+
+  .exam-anchors a {
+    flex: none;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 920px) {
   .exam-facts {
     grid-template-columns: repeat(2, 1fr);
@@ -4602,6 +4662,10 @@ td.rank-submitted {
 @media (max-width: 480px) {
   .exam-fact {
     padding: 16px;
+  }
+
+  .exam-fact strong {
+    font-size: 19px;
   }
 
   .exam-card {
