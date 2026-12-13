@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Your Profile — CCE 2.0{% endblock %}
+{% block description %}View your profile, update your password and see your sign-in history.{% endblock %}
+
+{% block content %}
+<section class="profile-section">
+  <div class="profile-card">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
+      Your profile
+    </span>
+    <h1>{{ profile.name }}</h1>
+    <p class="profile-email">{{ profile.email }}</p>
+    <p class="profile-meta">Member since {{ member_since }}</p>
+
+    {% if notice %}
+    <p class="profile-notice" role="status">{{ notice }}</p>
+    {% endif %}
+    {% if error %}
+    <p class="login-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <h2>Display name</h2>
+    <form class="login-form profile-form" method="post" action="/profile/name">
+      <label class="login-field">
+        <span>Name</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">person</span>
+          <input type="text" name="name" value="{{ profile.name }}" maxlength="60" required>
+        </span>
+      </label>
+      <button class="btn tonal" type="submit">Update name</button>
+    </form>
+
+    <h2>Update password</h2>
+    <form class="login-form profile-form" method="post" action="/profile/password">
+      <label class="login-field">
+        <span>Current password</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+          <input type="password" name="current_password" required autocomplete="current-password">
+        </span>
+      </label>
+      <label class="login-field">
+        <span>New password</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">key</span>
+          <input type="password" name="new_password" required autocomplete="new-password" minlength="6">
+        </span>
+      </label>
+      <label class="login-field">
+        <span>Confirm new password</span>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">key</span>
+          <input type="password" name="confirm_password" required autocomplete="new-password" minlength="6">
+        </span>
+      </label>
+      <button class="btn filled" type="submit">
+        <span class="material-symbols-rounded" aria-hidden="true">password</span>
+        Update password
+      </button>
+    </form>
+
+    <h2>Sign-in history</h2>
+    <p class="profile-note">Every sign-in (and password change) is recorded with its time and IP address for security. This history cannot be deleted.</p>
+    {% if logs %}
+    <div class="profile-table-wrap">
+      <table class="profile-table">
+        <thead>
+          <tr><th>Time</th><th>IP address</th><th>Device</th><th>Event</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.time_display }}</td>
+            <td>{{ log.ip }}</td>
+            <td class="ua" title="{{ log.user_agent }}">{{ log.user_agent or "—" }}</td>
+            <td>{% if log.event == "password_changed" %}Password changed{% elif log.success %}Signed in{% else %}Failed sign-in{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="profile-note">No sign-in history yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

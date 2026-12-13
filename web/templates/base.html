@@ -47,10 +47,10 @@
         <span>GSSSB CCE</span>
       </span>
       {% if current_user %}
-      <span class="exam-badge" title="{{ current_user.email }}">
+      <a class="exam-badge" href="/profile" title="View profile — {{ current_user.email }}">
         <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
         <span>{{ current_user.name }}</span>
-      </span>
+      </a>
       <form class="logout-form" method="post" action="/logout">
         <button class="btn text" type="submit">Log out</button>
       </form>

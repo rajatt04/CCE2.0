@@ -18,7 +18,9 @@ import hashlib
 import hmac
 import os
 import re
+import secrets
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote_plus, unquote, urlsplit, urlunsplit
@@ -188,6 +190,53 @@ def authenticate(email: str, password: str) -> dict[str, Any] | None:
     return {"email": user["email"], "name": user.get("name") or email.split("@")[0]}
 
 
+def login_logs_col() -> Collection:
+    return db()["login_logs"]
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def format_time(value: Any) -> str:
+    """Format a stored datetime (or ISO string) in IST for display."""
+    if value is None:
+        return "—"
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value)
+        except ValueError:
+            return value
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(IST).strftime("%d %b %Y, %I:%M %p") + " IST"
+
+
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    if request.client:
+        return request.client.host
+    return "unknown"
+
+
+def record_event(request: Request, email: str, event: str, success: bool) -> None:
+    """Append-only audit log. Login history is never deletable from the app."""
+    try:
+        login_logs_col().insert_one(
+            {
+                "email": email.strip().lower(),
+                "event": event,
+                "success": bool(success),
+                "ip": client_ip(request),
+                "user_agent": request.headers.get("user-agent", "")[:300],
+                "logged_in_at": datetime.now(timezone.utc),
+            }
+        )
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
@@ -312,6 +361,7 @@ async def login_submit(request: Request):
     password = form.get("password", [""])[0]
     user = authenticate(email, password)
     if not user:
+        record_event(request, email, "login", False)
         return templates.TemplateResponse(
             request=request,
             name="login.html",
@@ -322,6 +372,7 @@ async def login_submit(request: Request):
             },
             status_code=401,
         )
+    record_event(request, user["email"], "login", True)
     response = RedirectResponse("/papers", status_code=303)
     response.set_cookie(
         SESSION_COOKIE,
@@ -339,6 +390,89 @@ def logout():
     response = RedirectResponse("/", status_code=303)
     response.delete_cookie(SESSION_COOKIE, path="/")
     return response
+
+
+@app.get("/profile", response_class=HTMLResponse)
+def profile_page(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    try:
+        user = users_col().find_one(
+            {"email": current["email"]},
+            {"_id": 0, "salt": 0, "password_hash": 0, "iterations": 0},
+        )
+        logs = list(
+            login_logs_col()
+            .find({"email": current["email"]})
+            .sort("logged_in_at", -1)
+            .limit(50)
+        )
+    except Exception:
+        user, logs = None, []
+    for log in logs:
+        log["time_display"] = format_time(log.get("logged_in_at"))
+    notices = {
+        "name_updated": "Name updated successfully.",
+        "password_updated": "Password updated successfully. Use it the next time you sign in.",
+    }
+    errors = {
+        "name_empty": "Name cannot be empty.",
+        "wrong_current": "Current password is incorrect.",
+        "short_password": "New password must be at least 6 characters.",
+        "mismatch": "New password and confirmation do not match.",
+    }
+    return templates.TemplateResponse(
+        request=request,
+        name="profile.html",
+        context={
+            "active_page": "",
+            "current_user": current,
+            "profile": user or current,
+            "logs": logs,
+            "member_since": format_time((user or {}).get("created_at")),
+            "notice": notices.get(request.query_params.get("notice", "")),
+            "error": errors.get(request.query_params.get("error", "")),
+        },
+    )
+
+
+@app.post("/profile/name")
+async def profile_name_submit(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    form = parse_qs((await request.body()).decode("utf-8"))
+    name = form.get("name", [""])[0].strip()[:60]
+    if not name:
+        return RedirectResponse("/profile?error=name_empty", status_code=303)
+    users_col().update_one({"email": current["email"]}, {"$set": {"name": name}})
+    return RedirectResponse("/profile?notice=name_updated", status_code=303)
+
+
+@app.post("/profile/password")
+async def profile_password_submit(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    form = parse_qs((await request.body()).decode("utf-8"))
+    current_password = form.get("current_password", [""])[0]
+    new_password = form.get("new_password", [""])[0]
+    confirm_password = form.get("confirm_password", [""])[0]
+    if not authenticate(current["email"], current_password):
+        return RedirectResponse("/profile?error=wrong_current", status_code=303)
+    if len(new_password) < 6:
+        return RedirectResponse("/profile?error=short_password", status_code=303)
+    if new_password != confirm_password:
+        return RedirectResponse("/profile?error=mismatch", status_code=303)
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", new_password.encode("utf-8"), salt, 600_000).hex()
+    users_col().update_one(
+        {"email": current["email"]},
+        {"$set": {"salt": salt.hex(), "password_hash": digest, "iterations": 600_000}},
+    )
+    record_event(request, current["email"], "password_changed", True)
+    return RedirectResponse("/profile?notice=password_updated", status_code=303)
 
 
 @app.exception_handler(HTTPException)

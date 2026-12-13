@@ -2683,3 +2683,97 @@ kbd {
 .logout-form {
   display: inline-flex;
 }
+
+/* Profile */
+.profile-section {
+  display: flex;
+  justify-content: center;
+  padding: 48px 20px 96px;
+}
+
+.profile-card {
+  width: min(760px, 100%);
+  padding: 36px 32px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 28px;
+  background: var(--md-sys-color-surface);
+  box-shadow: 0 12px 32px rgb(6 43 25 / 0.08);
+}
+
+.profile-card h1 {
+  margin: 12px 0 4px;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.profile-card h2 {
+  margin: 38px 0 6px;
+  font-size: 22px;
+}
+
+.profile-email {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 700;
+}
+
+.profile-meta {
+  margin: 4px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+}
+
+.profile-notice {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--md-sys-color-primary) 15%, transparent);
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.profile-card .login-error {
+  margin-top: 20px;
+}
+
+.profile-form {
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+.profile-note {
+  margin: 0 0 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 1.55;
+}
+
+.profile-table-wrap {
+  overflow-x: auto;
+}
+
+.profile-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.profile-table th,
+.profile-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  text-align: left;
+  vertical-align: top;
+}
+
+.profile-table th {
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 700;
+}
+
+.profile-table .ua {
+  word-break: break-all;
+}
+
+a.exam-badge {
+  text-decoration: none;
+}
