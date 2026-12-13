@@ -31,6 +31,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from pymongo import MongoClient
+from pymongo.errors import DuplicateKeyError
 from pymongo.collection import Collection
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
@@ -607,7 +608,15 @@ async def signup_submit(
         "has_profile_image": bool(image_url),
         "profile_image_url": image_url,
     }
-    users_col().insert_one(doc)
+    try:
+        users_col().insert_one(doc)
+    except DuplicateKeyError:
+        return _signup_template(
+            request,
+            "An account with this email already exists. Please sign in instead.",
+            values,
+            status_code=409,
+        )
 
     record_event(request, email, "signup", True)
     response = RedirectResponse("/papers", status_code=303)
