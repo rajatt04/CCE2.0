@@ -445,12 +445,26 @@ def privacy_page(request: Request):
 
 @app.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request):
+    maintainer = {
+        "name": "Piyush Makwana",
+        "email": "kotlindevslife@gmail.com",
+        "profile_image_url": "",
+    }
+    try:
+        doc = users_col().find_one(
+            {"email": maintainer["email"]}, {"_id": 0, "profile_image_url": 1}
+        )
+        if doc:
+            maintainer["profile_image_url"] = doc.get("profile_image_url") or ""
+    except Exception:
+        pass
     return templates.TemplateResponse(
         request=request,
         name="settings.html",
         context={
             "active_page": "",
             "current_user": get_current_user(request),
+            "maintainer": maintainer,
         },
     )
 

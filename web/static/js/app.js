@@ -4,8 +4,8 @@
 
   var root = document.documentElement;
   var DESIGN_NAMES = {
-    montserrat: "Montserrat",
-    volkhov: "Volkhov"
+    montserrat: "Olive Minimal",
+    volkhov: "Classic Crimson"
   };
   var DEFAULT_DESIGN = "volkhov";
 
@@ -17,8 +17,25 @@
     }
   }
 
+  var THEME_MODES = ["light", "dark", "auto"];
+
+  function readThemeMode() {
+    try {
+      var saved = localStorage.getItem("cce.theme");
+      return THEME_MODES.indexOf(saved) >= 0 ? saved : "auto";
+    } catch (error) {
+      return "auto";
+    }
+  }
+
+  function effectiveTheme(mode) {
+    if (mode === "light" || mode === "dark") return mode;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
   function paintSettings() {
-    var theme = root.dataset.theme === "dark" ? "dark" : "light";
+    var theme = readThemeMode();
+    root.dataset.theme = effectiveTheme(theme);
     var design = DESIGN_NAMES[root.dataset.design] ? root.dataset.design : DEFAULT_DESIGN;
     if (root.dataset.design !== design) {
       root.dataset.design = design;
@@ -32,20 +49,35 @@
     });
     var nameEl = document.getElementById("current-design-name");
     if (nameEl) {
-      nameEl.textContent = DESIGN_NAMES[design] || "Volkhov";
+      nameEl.textContent = DESIGN_NAMES[design] || "Classic Crimson";
     }
   }
 
   function setTheme(next) {
-    root.dataset.theme = next;
-    store("cce.theme", next);
+    var mode = THEME_MODES.indexOf(next) >= 0 ? next : "auto";
+    root.dataset.theme = effectiveTheme(mode);
+    store("cce.theme", mode);
     paintSettings();
-    window.dispatchEvent(new CustomEvent("cce:theme", { detail: next }));
+    window.dispatchEvent(new CustomEvent("cce:theme", { detail: root.dataset.theme }));
+  }
+
+  // Auto follows the operating-system colour scheme live.
+  var colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  function handleSchemeChange(event) {
+    if (readThemeMode() !== "auto") return;
+    root.dataset.theme = event.matches ? "dark" : "light";
+    paintSettings();
+    window.dispatchEvent(new CustomEvent("cce:theme", { detail: root.dataset.theme }));
+  }
+  if (colorSchemeQuery.addEventListener) {
+    colorSchemeQuery.addEventListener("change", handleSchemeChange);
+  } else if (colorSchemeQuery.addListener) {
+    colorSchemeQuery.addListener(handleSchemeChange);
   }
 
   document.querySelectorAll("[data-set-theme]").forEach(function (button) {
     button.addEventListener("click", function () {
-      setTheme(button.dataset.setTheme === "dark" ? "dark" : "light");
+      setTheme(button.dataset.setTheme);
     });
   });
 

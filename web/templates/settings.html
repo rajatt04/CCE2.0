@@ -1,25 +1,26 @@
 {% extends "base.html" %}
 {% block title %}Settings — CCE 2.0{% endblock %}
-{% block description %}Appearance settings: dark mode, design themes with color and font pairings, and project links.{% endblock %}
+{% block description %}Appearance settings: light, dark or auto color mode, design themes with friendly names and live previews, and maintainer contact.{% endblock %}
 
 {% block content %}
 <section class="settings-page-section">
   <div class="settings-dialog">
     <div class="settings-dialog-head">
-      <div>
-        <h1>Appearance</h1>
-        <p>Select a dark mode and design theme — <span class="settings-current" id="current-design-name">Volkhov</span> is currently selected. Every design below shows a real color + font preview; one click restyles the whole site.</p>
-      </div>
       <a class="icon-button" href="/papers" aria-label="Back to papers" title="Back to papers">
         <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       </a>
+      <div>
+        <h1>Appearance</h1>
+        <p>Select a color mode and design theme — <span class="settings-current" id="current-design-name">Classic Crimson</span> is currently selected. Every design below shows a real color + font preview; one click restyles the whole site.</p>
+      </div>
     </div>
 
     <div class="settings-row">
-      <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span> Dark mode</span>
-      <div class="segmented settings-segmented" role="group" aria-label="Theme mode">
-        <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+      <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">contrast</span> Color mode</span>
+      <div class="segmented settings-segmented" role="group" aria-label="Color mode">
+        <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
         <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-set-theme="auto" aria-pressed="true">Auto</button>
       </div>
     </div>
 
@@ -30,7 +31,7 @@
           <span class="design-preview-body">Body text · buttons · labels · footer</span>
         </span>
         <span class="design-meta">
-          <strong>Montserrat + Fira Sans</strong>
+          <strong>Olive Minimal</strong>
           <span>Montserrat headings · Fira Sans body</span>
           <span class="design-dots"><i style="--dot:#d3ddb0"></i><i style="--dot:#55662a"></i><i style="--dot:#1c2210"></i></span>
         </span>
@@ -42,22 +43,22 @@
           <span class="design-preview-body">Body text · buttons · labels · footer</span>
         </span>
         <span class="design-meta">
-          <strong>Volkhov + Schibsted Grotesk · Default</strong>
+          <strong>Classic Crimson · Default</strong>
           <span>Volkhov serif headings · Schibsted Grotesk body</span>
-          <span class="design-dots"><i style="--dot:#ffffff"></i><i style="--dot:#b91c1c"></i><i style="--dot:#111111"></i></span>
+          <span class="design-dots"><i class="dot-light" style="--dot:#ffffff"></i><i style="--dot:#b91c1c"></i><i style="--dot:#111111"></i></span>
         </span>
         <span class="material-symbols-rounded design-check" aria-hidden="true">check_circle</span>
       </button>
     </div>
 
-    <a class="github-card" href="https://github.com/rajatt04/CCE2.0" target="_blank" rel="noopener">
-      <svg class="github-icon" width="26" height="26" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M56.7937 84.9688C44.4187 83.4688 35.7 74.5625 35.7 63.0313C35.7 58.3438 37.3875 53.2813 40.2 49.9063C38.9812 46.8125 39.1687 40.25 40.575 37.5313C44.325 37.0625 49.3875 39.0313 52.3875 41.75C55.95 40.625 59.7 40.0625 64.2937 40.0625C68.8875 40.0625 72.6375 40.625 76.0125 41.6563C78.9187 39.0313 84.075 37.0625 87.825 37.5313C89.1375 40.0625 89.325 46.625 88.1062 49.8125C91.1062 53.375 92.7 58.1563 92.7 63.0313C92.7 74.5625 83.9812 83.2813 71.4187 84.875C74.6062 86.9375 76.7625 91.4375 76.7625 96.5938L76.7625 106.344C76.7625 109.156 79.1062 110.75 81.9187 109.625C98.8875 103.156 112.2 86.1875 112.2 65.1875C112.2 38.6563 90.6375 17 64.1062 17C37.575 17 16.2 38.6562 16.2 65.1875C16.2 86 29.4187 103.25 47.2312 109.719C49.7625 110.656 52.2 108.969 52.2 106.438L52.2 98.9375C50.8875 99.5 49.2 99.875 47.7 99.875C41.5125 99.875 37.8562 96.5 35.2312 90.2188C34.2 87.6875 33.075 86.1875 30.9187 85.9063C29.7937 85.8125 29.4187 85.3438 29.4187 84.7813C29.4187 83.6563 31.2937 82.8125 33.1687 82.8125C35.8875 82.8125 38.2312 84.5 40.6687 87.9688C42.5437 90.6875 44.5125 91.9063 46.8562 91.9063C49.2 91.9063 50.7 91.0625 52.8562 88.9063C54.45 87.3125 55.6687 85.9063 56.7937 84.9688Z" fill="currentColor"/></svg>
-      <span class="github-text">
-        <strong>CCE 2.0 on GitHub</strong>
-        <span>github.com/rajatt04/CCE2.0 — source code, updates and issues</span>
+    <div class="maintainer-card">
+      {% if maintainer.profile_image_url %}<img class="maintainer-photo avatar-img" src="{{ maintainer.profile_image_url }}" alt="Profile picture of {{ maintainer.name }}" width="44" height="44">{% else %}<span class="material-symbols-rounded maintainer-default-icon" aria-hidden="true">account_circle</span>{% endif %}
+      <span class="maintainer-text">
+        <strong>{{ maintainer.name }}</strong>
+        <span>Maintainer · CCE 2.0</span>
       </span>
-      <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
-    </a>
+      <a class="maintainer-contact" href="mailto:{{ maintainer.email }}"><span class="material-symbols-rounded" aria-hidden="true">mail</span> {{ maintainer.email }}</a>
+    </div>
   </div>
 </section>
 {% endblock %}

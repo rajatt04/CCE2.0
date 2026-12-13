@@ -639,9 +639,14 @@ button {
 
 .settings-dialog-head {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: flex-start;
   gap: 16px;
+}
+
+.settings-dialog-head > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .settings-dialog-head h2 {
@@ -816,6 +821,10 @@ button {
   border: 1px solid var(--md-sys-color-outline-variant);
 }
 
+.design-dots i.dot-light {
+  border-color: #d4d4d4;
+}
+
 .design-check {
   position: absolute;
   top: 10px;
@@ -831,7 +840,7 @@ button {
   opacity: 1;
 }
 
-.github-card {
+.maintainer-card {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -842,27 +851,61 @@ button {
   color: var(--md-sys-color-on-surface);
 }
 
-.github-card:hover {
-  border-color: var(--md-sys-color-primary);
-}
-
-.github-icon {
+.maintainer-photo {
   flex: none;
-  color: var(--md-sys-color-on-surface);
+  width: 44px;
+  height: 44px;
 }
 
-.github-text {
+.maintainer-default-icon {
+  flex: none;
+  font-size: 44px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.maintainer-text {
   display: flex;
   flex: 1;
   min-width: 0;
   flex-direction: column;
 }
 
-.github-text strong {
+.maintainer-text strong {
   font-family: var(--font-heading);
 }
 
-.github-text span {
+.maintainer-contact {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--md-sys-color-primary);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.maintainer-contact:hover {
+  text-decoration: underline;
+}
+
+.maintainer-contact .material-symbols-rounded {
+  font-size: 18px;
+}
+
+@media (max-width: 640px) {
+  .maintainer-card {
+    flex-wrap: wrap;
+  }
+
+  .maintainer-contact {
+    margin-left: 0;
+  }
+}
+
+.maintainer-text span {
   font-size: 13px;
   color: var(--md-sys-color-on-surface-variant);
   overflow-wrap: anywhere;
@@ -1234,6 +1277,7 @@ button {
   font-size: 0.48em;
   font-weight: 800;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .stat {
@@ -1255,7 +1299,7 @@ button {
   color: var(--md-sys-color-primary);
 }
 
-.stat span {
+.stat > span {
   display: block;
   margin-top: 2px;
   color: var(--md-sys-color-on-surface-variant);
