@@ -2777,3 +2777,23 @@ kbd {
 a.exam-badge {
   text-decoration: none;
 }
+
+/* Test page: keep Submit paper button full-size (never shrink in palette flex) */
+#submit-side {
+  flex: none;
+  width: 100%;
+  min-height: 54px;
+  height: auto;
+  padding: 14px 24px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.palette-pane .palette-summary {
+  flex: none;
+}
+
+.submit-btn {
+  flex: none;
+  min-height: 42px;
+}

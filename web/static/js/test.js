@@ -114,9 +114,13 @@
   }
 
   function questionView(question) {
-    var useGujarati =
-      state.lang === "gu" && question.question_gu !== null && question.question_gu !== undefined;
-    var options = useGujarati ? question.options_gu : question.options;
+    var hasGujaratiStem =
+      typeof question.question_gu === "string" && question.question_gu.trim() !== "";
+    var useGujarati = state.lang === "gu" && hasGujaratiStem;
+    var options = question.options || [];
+    if (useGujarati && Array.isArray(question.options_gu) && question.options_gu.length) {
+      options = question.options_gu;
+    }
     var optionImages = useGujarati ? question.option_images_gu : question.option_images;
 
     if (useGujarati && hasImages(question.option_images_gu)) {
