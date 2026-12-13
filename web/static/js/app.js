@@ -1,14 +1,15 @@
-/* Shared site behaviour: appearance settings (theme, palette, font) + snackbar. */
+/* Shared site behaviour: appearance settings (dark mode + design theme) + snackbar. */
 (function () {
   "use strict";
 
   var root = document.documentElement;
-  var PALETTE_NAMES = {
-    green: "Green",
-    blue: "Blue",
-    violet: "Violet",
-    crimson: "Crimson",
-    teal: "Teal"
+  var DESIGN_NAMES = {
+    official: "Official",
+    britney: "Britney",
+    montserrat: "Montserrat",
+    pretendard: "Pretendard",
+    teko: "Teko",
+    volkhov: "Volkhov"
   };
 
   function store(key, value) {
@@ -21,20 +22,16 @@
 
   function paintSettings() {
     var theme = root.dataset.theme === "dark" ? "dark" : "light";
-    var palette = root.dataset.palette || "green";
-    var font = root.dataset.font || "nunito";
+    var design = root.dataset.design || "official";
     document.querySelectorAll("[data-set-theme]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme));
     });
-    document.querySelectorAll("[data-set-palette]").forEach(function (button) {
-      button.setAttribute("aria-pressed", String(button.dataset.setPalette === palette));
+    document.querySelectorAll("[data-set-design]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.setDesign === design));
     });
-    document.querySelectorAll("[data-set-font]").forEach(function (button) {
-      button.setAttribute("aria-pressed", String(button.dataset.setFont === font));
-    });
-    var nameEl = document.getElementById("current-palette-name");
+    var nameEl = document.getElementById("current-design-name");
     if (nameEl) {
-      nameEl.textContent = PALETTE_NAMES[palette] || "Green";
+      nameEl.textContent = DESIGN_NAMES[design] || "Official";
     }
   }
 
@@ -51,18 +48,10 @@
     });
   });
 
-  document.querySelectorAll("[data-set-palette]").forEach(function (button) {
+  document.querySelectorAll("[data-set-design]").forEach(function (button) {
     button.addEventListener("click", function () {
-      root.dataset.palette = button.dataset.setPalette;
-      store("cce.palette", button.dataset.setPalette);
-      paintSettings();
-    });
-  });
-
-  document.querySelectorAll("[data-set-font]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      root.dataset.font = button.dataset.setFont;
-      store("cce.font", button.dataset.setFont);
+      root.dataset.design = button.dataset.setDesign;
+      store("cce.design", button.dataset.setDesign);
       paintSettings();
     });
   });

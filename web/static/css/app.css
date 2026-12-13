@@ -64,6 +64,7 @@
   /* type */
   --font-heading: "Nunito", "Noto Sans Gujarati", system-ui, sans-serif;
   --font-body: "Nunito Sans", "Noto Sans Gujarati", system-ui, sans-serif;
+  --font-subhead: var(--font-heading);
   --font-icon: "Material Symbols Rounded";
 
   --page-max: 1200px;
@@ -109,249 +110,312 @@
   --md-sys-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
-/* Colour palettes (Settings → Theme). Green is the default :root above;
-   each palette re-themes the same roles for light, and again for dark. */
-:root[data-palette="blue"] {
-  --brand-jewel: #1b66c9;
-  --brand-padua: #d3e3fd;
-  --brand-bottle: #041e49;
-  --md-sys-color-primary: #1b66c9;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #d3e3fd;
-  --md-sys-color-on-primary-container: #041e49;
-  --md-sys-color-secondary: #455f87;
+/* Design themes (Settings -> Design). Official CCE green is the default
+   :root above; each design_idea pairing re-themes the colour roles and sets
+   heading / body / sub-heading fonts (h3 + labels follow the body font). */
+:root[data-design="britney"] {
+  --brand-jewel: #7a5c2e;
+  --brand-padua: #eadfcb;
+  --brand-bottle: #1d1812;
+  --font-heading: "Britney", "Playfair Display", "Noto Sans Gujarati", serif;
+  --font-body: "Isenheim", "EB Garamond", "Noto Sans Gujarati", serif;
+  --font-subhead: "Isenheim", "EB Garamond", "Noto Sans Gujarati", serif;
+  --md-sys-color-primary: #7a5c2e;
+  --md-sys-color-on-primary: #eadfcb;
+  --md-sys-color-primary-container: #e7dac0;
+  --md-sys-color-on-primary-container: #1d1812;
+  --md-sys-color-secondary: #8a7358;
+  --md-sys-color-on-secondary: #fffaf0;
+  --md-sys-color-secondary-container: #efe5d3;
+  --md-sys-color-on-secondary-container: #1d1812;
+  --md-sys-color-background: #eadfcb;
+  --md-sys-color-on-background: #1d1812;
+  --md-sys-color-surface: #fbf6ec;
+  --md-sys-color-on-surface: #1d1812;
+  --md-sys-color-surface-variant: #e3d5be;
+  --md-sys-color-on-surface-variant: #5c5142;
+  --md-sys-color-outline-variant: #c9b99b;
+  --md-sys-color-surface-container-lowest: #fffdf8;
+  --md-sys-color-surface-container-low: #f6eedd;
+  --md-sys-color-surface-container: #efe3cc;
+  --md-sys-color-surface-container-high: #e7d8b9;
+  --md-sys-color-surface-container-highest: #decca6;
+  --md-sys-color-inverse-surface: #1d1812;
+  --md-sys-color-inverse-on-surface: #eadfcb;
+  --md-sys-color-inverse-primary: #d8b98a;
+}
+
+:root[data-theme="dark"][data-design="britney"] {
+  --brand-jewel: #d8b98a;
+  --brand-padua: #5c4522;
+  --brand-bottle: #f3e7cf;
+  --md-sys-color-primary: #d8b98a;
+  --md-sys-color-on-primary: #2a1f0e;
+  --md-sys-color-primary-container: #5c4522;
+  --md-sys-color-on-primary-container: #f3e7cf;
+  --md-sys-color-secondary: #d9c6a5;
+  --md-sys-color-on-secondary: #33270f;
+  --md-sys-color-secondary-container: #4a3a22;
+  --md-sys-color-on-secondary-container: #efe3cc;
+  --md-sys-color-background: #171209;
+  --md-sys-color-on-background: #f1e6d2;
+  --md-sys-color-surface: #201809;
+  --md-sys-color-on-surface: #f1e6d2;
+  --md-sys-color-surface-variant: #3a2e1b;
+  --md-sys-color-on-surface-variant: #d8c9ae;
+  --md-sys-color-outline-variant: #57492f;
+  --md-sys-color-surface-container-lowest: #120d05;
+  --md-sys-color-surface-container-low: #261d0d;
+  --md-sys-color-surface-container: #2e2211;
+  --md-sys-color-surface-container-high: #382a16;
+  --md-sys-color-surface-container-highest: #42331b;
+  --md-sys-color-inverse-surface: #f1e6d2;
+  --md-sys-color-inverse-on-surface: #1d1812;
+  --md-sys-color-inverse-primary: #7a5c2e;
+}
+
+:root[data-design="montserrat"] {
+  --brand-jewel: #55662a;
+  --brand-padua: #d3ddb0;
+  --brand-bottle: #1c2210;
+  --font-heading: "Montserrat", "Noto Sans Gujarati", sans-serif;
+  --font-body: "Fira Sans", "Noto Sans Gujarati", sans-serif;
+  --font-subhead: "Fira Sans", "Noto Sans Gujarati", sans-serif;
+  --md-sys-color-primary: #55662a;
+  --md-sys-color-on-primary: #edf2d8;
+  --md-sys-color-primary-container: #dee7be;
+  --md-sys-color-on-primary-container: #1c2210;
+  --md-sys-color-secondary: #6b7a44;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #d7e5fa;
-  --md-sys-color-on-secondary-container: #071c36;
-  --md-sys-color-background: #d3e3fd;
-  --md-sys-color-on-background: #041e49;
-  --md-sys-color-surface: #f8faff;
-  --md-sys-color-on-surface: #041e49;
-  --md-sys-color-surface-variant: #dfe7f2;
-  --md-sys-color-on-surface-variant: #424a59;
-  --md-sys-color-outline-variant: #c2cdd9;
+  --md-sys-color-secondary-container: #e4ebc9;
+  --md-sys-color-on-secondary-container: #232b12;
+  --md-sys-color-background: #d3ddb0;
+  --md-sys-color-on-background: #1c2210;
+  --md-sys-color-surface: #f7f9ec;
+  --md-sys-color-on-surface: #1c2210;
+  --md-sys-color-surface-variant: #d8dfc0;
+  --md-sys-color-on-surface-variant: #4a5138;
+  --md-sys-color-outline-variant: #bfc79d;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #eef3fb;
-  --md-sys-color-surface-container: #e2eaf6;
-  --md-sys-color-surface-container-high: #d7e2f1;
-  --md-sys-color-surface-container-highest: #cbd9ec;
-  --md-sys-color-inverse-surface: #041e49;
-  --md-sys-color-inverse-on-surface: #e8eef9;
-  --md-sys-color-inverse-primary: #a8c7fa;
+  --md-sys-color-surface-container-low: #eff3dc;
+  --md-sys-color-surface-container: #e6edcb;
+  --md-sys-color-surface-container-high: #dde6b8;
+  --md-sys-color-surface-container-highest: #d0daa3;
+  --md-sys-color-inverse-surface: #1c2210;
+  --md-sys-color-inverse-on-surface: #d3ddb0;
+  --md-sys-color-inverse-primary: #b9c98a;
 }
 
-:root[data-theme="dark"][data-palette="blue"] {
-  --brand-jewel: #a8c7fa;
-  --brand-padua: #12467f;
-  --brand-bottle: #d3e3fd;
-  --md-sys-color-primary: #a8c7fa;
-  --md-sys-color-on-primary: #0a305f;
-  --md-sys-color-primary-container: #12467f;
-  --md-sys-color-on-primary-container: #d3e3fd;
-  --md-sys-color-secondary: #b9d1f5;
-  --md-sys-color-on-secondary: #12305a;
-  --md-sys-color-secondary-container: #2f4a73;
-  --md-sys-color-on-secondary-container: #d7e5fa;
-  --md-sys-color-background: #060f1e;
-  --md-sys-color-on-background: #d3e3fd;
-  --md-sys-color-surface: #0a1626;
-  --md-sys-color-on-surface: #d3e3fd;
-  --md-sys-color-surface-variant: #263750;
-  --md-sys-color-on-surface-variant: #c0cbdd;
-  --md-sys-color-outline-variant: #3a4c68;
-  --md-sys-color-surface-container-lowest: #040a14;
-  --md-sys-color-surface-container-low: #0d1c30;
-  --md-sys-color-surface-container: #122539;
-  --md-sys-color-surface-container-high: #182f47;
-  --md-sys-color-surface-container-highest: #1e3854;
-  --md-sys-color-inverse-surface: #d3e3fd;
-  --md-sys-color-inverse-on-surface: #041e49;
-  --md-sys-color-inverse-primary: #1b66c9;
+:root[data-theme="dark"][data-design="montserrat"] {
+  --brand-jewel: #b9c98a;
+  --brand-padua: #42511f;
+  --brand-bottle: #e3ebbe;
+  --md-sys-color-primary: #b9c98a;
+  --md-sys-color-on-primary: #2e3b0e;
+  --md-sys-color-primary-container: #42511f;
+  --md-sys-color-on-primary-container: #e3ebbe;
+  --md-sys-color-secondary: #cddcaa;
+  --md-sys-color-on-secondary: #243105;
+  --md-sys-color-secondary-container: #3d4a20;
+  --md-sys-color-on-secondary-container: #e6edcb;
+  --md-sys-color-background: #121606;
+  --md-sys-color-on-background: #e4ebc9;
+  --md-sys-color-surface: #1a2009;
+  --md-sys-color-on-surface: #e4ebc9;
+  --md-sys-color-surface-variant: #2c3616;
+  --md-sys-color-on-surface-variant: #c7d2a4;
+  --md-sys-color-outline-variant: #48552a;
+  --md-sys-color-surface-container-lowest: #0d1104;
+  --md-sys-color-surface-container-low: #20270c;
+  --md-sys-color-surface-container: #283210;
+  --md-sys-color-surface-container-high: #313d14;
+  --md-sys-color-surface-container-highest: #3a4819;
+  --md-sys-color-inverse-surface: #e4ebc9;
+  --md-sys-color-inverse-on-surface: #1c2210;
+  --md-sys-color-inverse-primary: #55662a;
 }
 
-:root[data-palette="violet"] {
-  --brand-jewel: #6d4ac8;
-  --brand-padua: #e4d9fd;
-  --brand-bottle: #2a1065;
-  --md-sys-color-primary: #6d4ac8;
+:root[data-design="pretendard"] {
+  --brand-jewel: #0a84ff;
+  --brand-padua: #d9ebff;
+  --brand-bottle: #101214;
+  --font-heading: "Pretendard", "Noto Sans Gujarati", sans-serif;
+  --font-body: "Pretendard", "Noto Sans Gujarati", sans-serif;
+  --font-subhead: "Pretendard", "Noto Sans Gujarati", sans-serif;
+  --md-sys-color-primary: #0a84ff;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #e4d9fd;
-  --md-sys-color-on-primary-container: #2a1065;
-  --md-sys-color-secondary: #625b8a;
+  --md-sys-color-primary-container: #d9ebff;
+  --md-sys-color-on-primary-container: #101214;
+  --md-sys-color-secondary: #4a7fb5;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #e3ddfb;
-  --md-sys-color-on-secondary-container: #1a1540;
-  --md-sys-color-background: #e4d9fd;
-  --md-sys-color-on-background: #2a1065;
-  --md-sys-color-surface: #fbf8ff;
-  --md-sys-color-on-surface: #2a1065;
-  --md-sys-color-surface-variant: #e2ddf3;
-  --md-sys-color-on-surface-variant: #48435f;
-  --md-sys-color-outline-variant: #c9c2dc;
+  --md-sys-color-secondary-container: #e3effe;
+  --md-sys-color-on-secondary-container: #101214;
+  --md-sys-color-background: #e8f2ff;
+  --md-sys-color-on-background: #101214;
+  --md-sys-color-surface: #fbfdff;
+  --md-sys-color-on-surface: #101214;
+  --md-sys-color-surface-variant: #d9e6f5;
+  --md-sys-color-on-surface-variant: #46566b;
+  --md-sys-color-outline-variant: #bfd3ec;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f3eefc;
-  --md-sys-color-surface-container: #eae3f9;
-  --md-sys-color-surface-container-high: #e0d7f3;
-  --md-sys-color-surface-container-highest: #d5cbed;
-  --md-sys-color-inverse-surface: #2a1065;
-  --md-sys-color-inverse-on-surface: #efe9fb;
-  --md-sys-color-inverse-primary: #cbb8ff;
+  --md-sys-color-surface-container-low: #eff5fe;
+  --md-sys-color-surface-container: #e2eefc;
+  --md-sys-color-surface-container-high: #d4e4f9;
+  --md-sys-color-surface-container-highest: #c3d9f5;
+  --md-sys-color-inverse-surface: #101214;
+  --md-sys-color-inverse-on-surface: #e8f2ff;
+  --md-sys-color-inverse-primary: #66b2ff;
 }
 
-:root[data-theme="dark"][data-palette="violet"] {
-  --brand-jewel: #cbb8ff;
-  --brand-padua: #4f2aa8;
-  --brand-bottle: #e9ddff;
-  --md-sys-color-primary: #cbb8ff;
-  --md-sys-color-on-primary: #381e72;
-  --md-sys-color-primary-container: #4f2aa8;
-  --md-sys-color-on-primary-container: #e9ddff;
-  --md-sys-color-secondary: #c8c1ec;
-  --md-sys-color-on-secondary: #2c2560;
-  --md-sys-color-secondary-container: #443a78;
-  --md-sys-color-on-secondary-container: #e3ddfb;
-  --md-sys-color-background: #120826;
-  --md-sys-color-on-background: #e9ddff;
-  --md-sys-color-surface: #1a0f33;
-  --md-sys-color-on-surface: #e9ddff;
-  --md-sys-color-surface-variant: #332a56;
-  --md-sys-color-on-surface-variant: #cbc4e6;
-  --md-sys-color-outline-variant: #4c4470;
-  --md-sys-color-surface-container-lowest: #0e0620;
-  --md-sys-color-surface-container-low: #20143f;
-  --md-sys-color-surface-container: #281a4d;
-  --md-sys-color-surface-container-high: #32225c;
-  --md-sys-color-surface-container-highest: #3b2a6b;
-  --md-sys-color-inverse-surface: #e9ddff;
-  --md-sys-color-inverse-on-surface: #2a1065;
-  --md-sys-color-inverse-primary: #6d4ac8;
+:root[data-theme="dark"][data-design="pretendard"] {
+  --brand-jewel: #66b2ff;
+  --brand-padua: #0a5fcc;
+  --brand-bottle: #d9ebff;
+  --md-sys-color-primary: #66b2ff;
+  --md-sys-color-on-primary: #00315f;
+  --md-sys-color-primary-container: #0a5fcc;
+  --md-sys-color-on-primary-container: #d9ebff;
+  --md-sys-color-secondary: #a9cff7;
+  --md-sys-color-on-secondary: #0b2d4d;
+  --md-sys-color-secondary-container: #274e78;
+  --md-sys-color-on-secondary-container: #e3effe;
+  --md-sys-color-background: #050d16;
+  --md-sys-color-on-background: #d9ebff;
+  --md-sys-color-surface: #081120;
+  --md-sys-color-on-surface: #d9ebff;
+  --md-sys-color-surface-variant: #16283f;
+  --md-sys-color-on-surface-variant: #b9cbde;
+  --md-sys-color-outline-variant: #2c435f;
+  --md-sys-color-surface-container-lowest: #03070c;
+  --md-sys-color-surface-container-low: #0b1828;
+  --md-sys-color-surface-container: #0f2036;
+  --md-sys-color-surface-container-high: #142a46;
+  --md-sys-color-surface-container-highest: #1a3557;
+  --md-sys-color-inverse-surface: #d9ebff;
+  --md-sys-color-inverse-on-surface: #101214;
+  --md-sys-color-inverse-primary: #0a84ff;
 }
 
-:root[data-palette="crimson"] {
-  --brand-jewel: #c03434;
-  --brand-padua: #ffdad4;
-  --brand-bottle: #3d0605;
-  --md-sys-color-primary: #c03434;
+:root[data-design="teko"] {
+  --brand-jewel: #b4522f;
+  --brand-padua: #f8dfc9;
+  --brand-bottle: #401e0c;
+  --font-heading: "Teko", "Noto Sans Gujarati", sans-serif;
+  --font-body: "Ubuntu", "Noto Sans Gujarati", sans-serif;
+  --font-subhead: "Ubuntu", "Noto Sans Gujarati", sans-serif;
+  --md-sys-color-primary: #b4522f;
+  --md-sys-color-on-primary: #fff3ea;
+  --md-sys-color-primary-container: #f8dfc9;
+  --md-sys-color-on-primary-container: #4a1c0a;
+  --md-sys-color-secondary: #9c6b4f;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #f6e3d2;
+  --md-sys-color-on-secondary-container: #3b1d0d;
+  --md-sys-color-background: #fbeadd;
+  --md-sys-color-on-background: #401e0c;
+  --md-sys-color-surface: #fffbf6;
+  --md-sys-color-on-surface: #401e0c;
+  --md-sys-color-surface-variant: #f3d9c4;
+  --md-sys-color-on-surface-variant: #6b4630;
+  --md-sys-color-outline-variant: #dec0a8;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #fbf0e4;
+  --md-sys-color-surface-container: #f7e4d2;
+  --md-sys-color-surface-container-high: #f1d6bc;
+  --md-sys-color-surface-container-highest: #eac6a6;
+  --md-sys-color-inverse-surface: #401e0c;
+  --md-sys-color-inverse-on-surface: #fbeadd;
+  --md-sys-color-inverse-primary: #ffe4bf;
+}
+
+:root[data-theme="dark"][data-design="teko"] {
+  --brand-jewel: #ffc79a;
+  --brand-padua: #b4522f;
+  --brand-bottle: #fff3ea;
+  --md-sys-color-primary: #ffc79a;
+  --md-sys-color-on-primary: #5c2410;
+  --md-sys-color-primary-container: #b4522f;
+  --md-sys-color-on-primary-container: #fff3ea;
+  --md-sys-color-secondary: #efc9a8;
+  --md-sys-color-on-secondary: #4a2410;
+  --md-sys-color-secondary-container: #6b3a20;
+  --md-sys-color-on-secondary-container: #fbeadd;
+  --md-sys-color-background: #180a05;
+  --md-sys-color-on-background: #fff3ea;
+  --md-sys-color-surface: #221007;
+  --md-sys-color-on-surface: #fff3ea;
+  --md-sys-color-surface-variant: #3e2415;
+  --md-sys-color-on-surface-variant: #e8cbb2;
+  --md-sys-color-outline-variant: #5c3a26;
+  --md-sys-color-surface-container-lowest: #120702;
+  --md-sys-color-surface-container-low: #2a1409;
+  --md-sys-color-surface-container: #341a0d;
+  --md-sys-color-surface-container-high: #402112;
+  --md-sys-color-surface-container-highest: #4b2817;
+  --md-sys-color-inverse-surface: #fff3ea;
+  --md-sys-color-inverse-on-surface: #401e0c;
+  --md-sys-color-inverse-primary: #b4522f;
+}
+
+:root[data-design="volkhov"] {
+  --brand-jewel: #b91c1c;
+  --brand-padua: #fadcdc;
+  --brand-bottle: #111111;
+  --font-heading: "Volkhov", "Noto Sans Gujarati", serif;
+  --font-body: "Schibsted Grotesk", "Noto Sans Gujarati", sans-serif;
+  --font-subhead: "Schibsted Grotesk", "Noto Sans Gujarati", sans-serif;
+  --md-sys-color-primary: #b91c1c;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #ffdad4;
-  --md-sys-color-on-primary-container: #3d0605;
-  --md-sys-color-secondary: #8a4f4a;
+  --md-sys-color-primary-container: #fadcdc;
+  --md-sys-color-on-primary-container: #3d0505;
+  --md-sys-color-secondary: #5f4b4b;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #ffdad3;
-  --md-sys-color-on-secondary-container: #33100d;
-  --md-sys-color-background: #ffdad4;
-  --md-sys-color-on-background: #3d0605;
-  --md-sys-color-surface: #fff8f6;
-  --md-sys-color-on-surface: #3d0605;
-  --md-sys-color-surface-variant: #f2dcd7;
-  --md-sys-color-on-surface-variant: #58413d;
-  --md-sys-color-outline-variant: #d8c2bc;
+  --md-sys-color-secondary-container: #efe6e6;
+  --md-sys-color-on-secondary-container: #2a1212;
+  --md-sys-color-background: #ffffff;
+  --md-sys-color-on-background: #111111;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-on-surface: #111111;
+  --md-sys-color-surface-variant: #edebe8;
+  --md-sys-color-on-surface-variant: #4a4744;
+  --md-sys-color-outline-variant: #dad5cf;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #fbf0ec;
-  --md-sys-color-surface-container: #f6e3dd;
-  --md-sys-color-surface-container-high: #eed2cb;
-  --md-sys-color-surface-container-highest: #e5c1b9;
-  --md-sys-color-inverse-surface: #3d0605;
-  --md-sys-color-inverse-on-surface: #fbe9e4;
-  --md-sys-color-inverse-primary: #ffb59d;
+  --md-sys-color-surface-container-low: #f7f6f4;
+  --md-sys-color-surface-container: #efedea;
+  --md-sys-color-surface-container-high: #e6e2dc;
+  --md-sys-color-surface-container-highest: #dbd5cc;
+  --md-sys-color-inverse-surface: #111111;
+  --md-sys-color-inverse-on-surface: #f5f2ee;
+  --md-sys-color-inverse-primary: #fca5a5;
 }
 
-:root[data-theme="dark"][data-palette="crimson"] {
-  --brand-jewel: #ffb59d;
-  --brand-padua: #7c2d14;
-  --brand-bottle: #ffdad4;
-  --md-sys-color-primary: #ffb59d;
-  --md-sys-color-on-primary: #5f1500;
-  --md-sys-color-primary-container: #7c2d14;
-  --md-sys-color-on-primary-container: #ffdad4;
-  --md-sys-color-secondary: #eabcb3;
-  --md-sys-color-on-secondary: #4d2a24;
-  --md-sys-color-secondary-container: #6b4039;
-  --md-sys-color-on-secondary-container: #ffdad3;
-  --md-sys-color-background: #1a0b08;
-  --md-sys-color-on-background: #ffdad4;
-  --md-sys-color-surface: #241210;
-  --md-sys-color-on-surface: #ffdad4;
-  --md-sys-color-surface-variant: #4a322d;
-  --md-sys-color-on-surface-variant: #decbc4;
-  --md-sys-color-outline-variant: #63504b;
-  --md-sys-color-surface-container-lowest: #150807;
-  --md-sys-color-surface-container-low: #2d1713;
-  --md-sys-color-surface-container: #381c17;
-  --md-sys-color-surface-container-high: #44241e;
-  --md-sys-color-surface-container-highest: #4f2b24;
-  --md-sys-color-inverse-surface: #ffdad4;
-  --md-sys-color-inverse-on-surface: #3d0605;
-  --md-sys-color-inverse-primary: #c03434;
-}
-
-:root[data-palette="teal"] {
-  --brand-jewel: #0e7c86;
-  --brand-padua: #aee9ef;
-  --brand-bottle: #00363d;
-  --md-sys-color-primary: #0e7c86;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #aee9ef;
-  --md-sys-color-on-primary-container: #00363d;
-  --md-sys-color-secondary: #3f666c;
-  --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #b4e6ec;
-  --md-sys-color-on-secondary-container: #042327;
-  --md-sys-color-background: #aee9ef;
-  --md-sys-color-on-background: #00363d;
-  --md-sys-color-surface: #f4fbfb;
-  --md-sys-color-on-surface: #00363d;
-  --md-sys-color-surface-variant: #d7e8ea;
-  --md-sys-color-on-surface-variant: #3d4c4f;
-  --md-sys-color-outline-variant: #bdd0d3;
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #ecf5f6;
-  --md-sys-color-surface-container: #e0f1f3;
-  --md-sys-color-surface-container-high: #d3e7ea;
-  --md-sys-color-surface-container-highest: #c6dde1;
-  --md-sys-color-inverse-surface: #00363d;
-  --md-sys-color-inverse-on-surface: #e1f3f5;
-  --md-sys-color-inverse-primary: #7bd3de;
-}
-
-:root[data-theme="dark"][data-palette="teal"] {
-  --brand-jewel: #7bd3de;
-  --brand-padua: #004b54;
-  --brand-bottle: #aee9ef;
-  --md-sys-color-primary: #7bd3de;
-  --md-sys-color-on-primary: #00363d;
-  --md-sys-color-primary-container: #004b54;
-  --md-sys-color-on-primary-container: #aee9ef;
-  --md-sys-color-secondary: #a9ced4;
-  --md-sys-color-on-secondary: #07363c;
-  --md-sys-color-secondary-container: #27484e;
-  --md-sys-color-on-secondary-container: #b4e6ec;
-  --md-sys-color-background: #04191c;
-  --md-sys-color-on-background: #aee9ef;
-  --md-sys-color-surface: #072327;
-  --md-sys-color-on-surface: #aee9ef;
-  --md-sys-color-surface-variant: #214147;
-  --md-sys-color-on-surface-variant: #b9ced1;
-  --md-sys-color-outline-variant: #37575e;
-  --md-sys-color-surface-container-lowest: #031517;
-  --md-sys-color-surface-container-low: #0a2c31;
-  --md-sys-color-surface-container: #0f353c;
-  --md-sys-color-surface-container-high: #144047;
-  --md-sys-color-surface-container-highest: #194b53;
-  --md-sys-color-inverse-surface: #aee9ef;
-  --md-sys-color-inverse-on-surface: #00363d;
-  --md-sys-color-inverse-primary: #0e7c86;
-}
-
-/* Font choices (Settings → Fonts). Gujarati falls back to Noto Sans Gujarati. */
-:root[data-font="poppins"] {
-  --font-heading: "Poppins", "Noto Sans Gujarati", system-ui, sans-serif;
-  --font-body: "Poppins", "Noto Sans Gujarati", system-ui, sans-serif;
-}
-
-:root[data-font="inter"] {
-  --font-heading: "Inter", "Noto Sans Gujarati", system-ui, sans-serif;
-  --font-body: "Inter", "Noto Sans Gujarati", system-ui, sans-serif;
+:root[data-theme="dark"][data-design="volkhov"] {
+  --brand-jewel: #fca5a5;
+  --brand-padua: #8f1616;
+  --brand-bottle: #fadcdc;
+  --md-sys-color-primary: #fca5a5;
+  --md-sys-color-on-primary: #5f0a0a;
+  --md-sys-color-primary-container: #8f1616;
+  --md-sys-color-on-primary-container: #fadcdc;
+  --md-sys-color-secondary: #e5c4c4;
+  --md-sys-color-on-secondary: #3d1515;
+  --md-sys-color-secondary-container: #573636;
+  --md-sys-color-on-secondary-container: #fadcdc;
+  --md-sys-color-background: #0c0a0a;
+  --md-sys-color-on-background: #f5efea;
+  --md-sys-color-surface: #141110;
+  --md-sys-color-on-surface: #f5efea;
+  --md-sys-color-surface-variant: #2a2422;
+  --md-sys-color-on-surface-variant: #d6cbc4;
+  --md-sys-color-outline-variant: #453c38;
+  --md-sys-color-surface-container-lowest: #080606;
+  --md-sys-color-surface-container-low: #1a1514;
+  --md-sys-color-surface-container: #211b19;
+  --md-sys-color-surface-container-high: #292120;
+  --md-sys-color-surface-container-highest: #322825;
+  --md-sys-color-inverse-surface: #f5efea;
+  --md-sys-color-inverse-on-surface: #111111;
+  --md-sys-color-inverse-primary: #b91c1c;
 }
 
 /* ==========================================================================
@@ -399,6 +463,12 @@ h4 {
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--md-sys-color-on-surface);
+}
+
+/* Sub-headings follow the design's body font (design_idea type scales);
+   labels, buttons and nav inherit the body font everywhere. */
+h3 {
+  font-family: var(--font-subhead, var(--font-heading));
 }
 
 p {
