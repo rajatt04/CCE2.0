@@ -635,13 +635,11 @@ def profile_page(request: Request):
     for log in logs:
         log["time_display"] = format_time(log.get("logged_in_at"))
     notices = {
-        "name_updated": "Name updated successfully.",
-        "password_updated": "Password updated successfully. Use it the next time you sign in.",
+        "profile_updated": "Profile updated successfully.",
         "image_updated": "Profile picture updated successfully.",
     }
     errors = {
         "name_empty": "Name cannot be empty.",
-        "wrong_current": "Current password is incorrect.",
         "short_password": "New password must be at least 6 characters.",
         "mismatch": "New password and confirmation do not match.",
         "bad_image": "Profile picture must be a PNG, JPG or WebP image.",
@@ -663,17 +661,37 @@ def profile_page(request: Request):
     )
 
 
-@app.post("/profile/name")
-async def profile_name_submit(request: Request):
+@app.post("/profile/update")
+async def profile_update_submit(request: Request):
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
     form = parse_qs((await request.body()).decode("utf-8"))
     name = form.get("name", [""])[0].strip()[:60]
+    new_password = form.get("new_password", [""])[0]
+    confirm_password = form.get("confirm_password", [""])[0]
     if not name:
         return RedirectResponse("/profile?error=name_empty", status_code=303)
-    users_col().update_one({"email": current["email"]}, {"$set": {"name": name}})
-    return RedirectResponse("/profile?notice=name_updated", status_code=303)
+    if new_password or confirm_password:
+        if len(new_password) < 6:
+            return RedirectResponse("/profile?error=short_password", status_code=303)
+        if new_password != confirm_password:
+            return RedirectResponse("/profile?error=mismatch", status_code=303)
+    updates: dict[str, Any] = {
+        "name": name,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    if new_password:
+        salt = secrets.token_bytes(16)
+        updates["salt"] = salt.hex()
+        updates["password_hash"] = hashlib.pbkdf2_hmac(
+            "sha256", new_password.encode("utf-8"), salt, 600_000
+        ).hex()
+        updates["iterations"] = 600_000
+    users_col().update_one({"email": current["email"]}, {"$set": updates})
+    if new_password:
+        record_event(request, current["email"], "password_changed", True)
+    return RedirectResponse("/profile?notice=profile_updated", status_code=303)
 
 
 @app.post("/profile/image")
@@ -708,31 +726,6 @@ async def profile_image_submit(request: Request, profile_image: UploadFile | Non
         },
     )
     return RedirectResponse("/profile?notice=image_updated", status_code=303)
-
-
-@app.post("/profile/password")
-async def profile_password_submit(request: Request):
-    current = get_current_user(request)
-    if not current:
-        return RedirectResponse("/login", status_code=302)
-    form = parse_qs((await request.body()).decode("utf-8"))
-    current_password = form.get("current_password", [""])[0]
-    new_password = form.get("new_password", [""])[0]
-    confirm_password = form.get("confirm_password", [""])[0]
-    if not authenticate(current["email"], current_password):
-        return RedirectResponse("/profile?error=wrong_current", status_code=303)
-    if len(new_password) < 6:
-        return RedirectResponse("/profile?error=short_password", status_code=303)
-    if new_password != confirm_password:
-        return RedirectResponse("/profile?error=mismatch", status_code=303)
-    salt = secrets.token_bytes(16)
-    digest = hashlib.pbkdf2_hmac("sha256", new_password.encode("utf-8"), salt, 600_000).hex()
-    users_col().update_one(
-        {"email": current["email"]},
-        {"$set": {"salt": salt.hex(), "password_hash": digest, "iterations": 600_000}},
-    )
-    record_event(request, current["email"], "password_changed", True)
-    return RedirectResponse("/profile?notice=password_updated", status_code=303)
 
 
 @app.get("/ranking", response_class=HTMLResponse)

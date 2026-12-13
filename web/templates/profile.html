@@ -36,8 +36,7 @@
     <p class="login-error" role="alert">{{ error }}</p>
     {% endif %}
 
-    <h2>Display name</h2>
-    <form class="login-form profile-form" method="post" action="/profile/name">
+    <form class="login-form profile-form" method="post" action="/profile/update">
       <label class="login-field">
         <span>Name</span>
         <span class="search-field login-input">
@@ -45,35 +44,23 @@
           <input type="text" name="name" value="{{ profile.name }}" maxlength="60" required>
         </span>
       </label>
-      <button class="btn tonal" type="submit">Update name</button>
-    </form>
-
-    <h2>Update password</h2>
-    <form class="login-form profile-form" method="post" action="/profile/password">
-      <label class="login-field">
-        <span>Current password</span>
-        <span class="search-field login-input">
-          <span class="material-symbols-rounded" aria-hidden="true">lock</span>
-          <input type="password" name="current_password" required autocomplete="current-password">
-        </span>
-      </label>
-      <label class="login-field">
+      <div class="login-field">
         <span>New password</span>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">key</span>
-          <input type="password" name="new_password" required autocomplete="new-password" minlength="6">
+          <input type="password" name="new_password" autocomplete="new-password" minlength="6" placeholder="Leave blank to keep it">
         </span>
-      </label>
-      <label class="login-field">
+      </div>
+      <div class="login-field">
         <span>Confirm new password</span>
         <span class="search-field login-input">
           <span class="material-symbols-rounded" aria-hidden="true">key</span>
-          <input type="password" name="confirm_password" required autocomplete="new-password" minlength="6">
+          <input type="password" name="confirm_password" autocomplete="new-password" minlength="6">
         </span>
-      </label>
+      </div>
       <button class="btn filled" type="submit">
-        <span class="material-symbols-rounded" aria-hidden="true">password</span>
-        Update password
+        <span class="material-symbols-rounded" aria-hidden="true">save</span>
+        Update Profile
       </button>
     </form>
 
