@@ -887,10 +887,18 @@ button {
 @media (max-width: 640px) {
   .maintainer-card {
     flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .maintainer-text span {
+    overflow-wrap: break-word;
   }
 
   .maintainer-contact {
     margin-left: 0;
+    flex-basis: 100%;
+    width: 100%;
+    justify-content: center;
   }
 }
 
