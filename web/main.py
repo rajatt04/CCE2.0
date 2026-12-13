@@ -336,6 +336,21 @@ def require_paper(number: int) -> dict[str, Any]:
     return paper
 
 
+@app.get("/health")
+def health():
+    """Liveness probe (Render health checks, uptime monitors)."""
+    try:
+        db().command("ping", timeoutMS=3000)
+        database = "ok"
+    except Exception:
+        database = "unavailable"
+    return {
+        "status": "ok",
+        "database": database,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Pages
 # ---------------------------------------------------------------------------
