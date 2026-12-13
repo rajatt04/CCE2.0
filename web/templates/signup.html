@@ -15,8 +15,9 @@
     {% if error %}
     <p class="login-error" role="alert">{{ error }}</p>
     {% endif %}
+    <p class="login-error" id="signup-client-error" role="alert" hidden></p>
 
-    <form class="login-form" method="post" action="/signup" enctype="multipart/form-data">
+    <form class="login-form" method="post" action="/signup" enctype="multipart/form-data" id="signup-form">
       <div class="login-field">
         <div class="avatar-picker">
           <div class="avatar-circle" id="avatar-circle" title="Profile picture">
@@ -100,21 +101,98 @@
     var img = document.getElementById("profile-image-preview");
     var defaultIcon = document.getElementById("avatar-default-icon");
     var editBtn = document.getElementById("avatar-edit-btn");
+    var form = document.getElementById("signup-form");
+    var clientError = document.getElementById("signup-client-error");
+    var STORAGE_KEY = "cce2.signupImage";
+    var savedImage = null;
+    try {
+      savedImage = sessionStorage.getItem(STORAGE_KEY);
+    } catch (e) { /* storage unavailable */ }
+
+    function showPreview(src) {
+      img.src = src;
+      img.hidden = false;
+      defaultIcon.hidden = true;
+    }
+    function hidePreview() {
+      img.hidden = true;
+      img.removeAttribute("src");
+      defaultIcon.hidden = false;
+    }
+    if (savedImage) {
+      showPreview(savedImage);
+    }
+
     function openPicker() {
       input.click();
     }
     editBtn.addEventListener("click", openPicker);
+
+    function downscale(file, done) {
+      var url = URL.createObjectURL(file);
+      var image = new Image();
+      image.onload = function () {
+        var max = 512;
+        var scale = Math.min(1, max / Math.max(image.width, image.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        done(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      image.onerror = function () {
+        URL.revokeObjectURL(url);
+        done(null);
+      };
+      image.src = url;
+    }
+
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
       if (!file) {
-        img.hidden = true;
-        img.removeAttribute("src");
-        defaultIcon.hidden = false;
+        if (savedImage) {
+          showPreview(savedImage);
+        } else {
+          hidePreview();
+        }
         return;
       }
-      img.src = URL.createObjectURL(file);
-      img.hidden = false;
-      defaultIcon.hidden = true;
+      showPreview(URL.createObjectURL(file));
+      downscale(file, function (dataUrl) {
+        if (!dataUrl) return;
+        savedImage = dataUrl;
+        try {
+          sessionStorage.setItem(STORAGE_KEY, dataUrl);
+        } catch (e) { /* quota exceeded: preview still works this page */ }
+      });
+    });
+
+    form.addEventListener("submit", function (event) {
+      var password = form.elements["password"].value;
+      var confirm = form.elements["confirm_password"].value;
+      if (password !== confirm) {
+        event.preventDefault();
+        clientError.textContent = "Password and confirmation do not match.";
+        clientError.hidden = false;
+        form.elements["confirm_password"].focus();
+        return;
+      }
+      clientError.hidden = true;
+      if (!(input.files && input.files[0]) && savedImage) {
+        // File input lost its file after a server error: rebuild it from storage.
+        event.preventDefault();
+        fetch(savedImage)
+          .then(function (res) { return res.blob(); })
+          .then(function (blob) {
+            var restored = new File([blob], "profile.jpg", { type: "image/jpeg" });
+            var transfer = new DataTransfer();
+            transfer.items.add(restored);
+            input.files = transfer.files;
+            form.submit();
+          })
+          .catch(function () { form.submit(); });
+      }
     });
   })();
 </script>

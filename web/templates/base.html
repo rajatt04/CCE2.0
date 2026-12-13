@@ -18,6 +18,9 @@
         var stored = localStorage.getItem("cce.theme");
         var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = stored || (dark ? "dark" : "light");
+        if (window.location.pathname === "/papers") {
+          sessionStorage.removeItem("cce2.signupImage");
+        }
       } catch (e) { /* ignore */ }
     })();
   </script>
