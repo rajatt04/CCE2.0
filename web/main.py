@@ -1063,13 +1063,26 @@ def ranking_page(request: Request):
                 image_by_email[user["email"]] = user.get("profile_image_url") or ""
         except Exception:
             image_by_email = {}
-    for attempt in attempts:
+    for index, attempt in enumerate(attempts, start=1):
+        attempt["rank"] = index
         attempt["profile_image_url"] = image_by_email.get(attempt.get("email") or "", "")
         attempt["date_display"], attempt["time_display"] = format_date_and_time(
             attempt.get("submitted_at")
         )
+        # Single "Submitted" display, e.g. "13 Dec, 10:56 AM" (no year/IST).
+        short_date = attempt["date_display"].rsplit(" ", 1)[0]
+        if len(short_date) > 1 and short_date[0] == "0" and short_date[1].isdigit():
+            short_date = short_date[1:]
+        attempt["submitted_display"] = (
+            f"{short_date}, {attempt['time_display'].removesuffix(' IST')}"
+        )
         attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
         attempt["is_mine"] = attempt.get("email") == current["email"]
+    # Attempts are already sorted best-first, so the first own entry is
+    # the signed-in user's best rank.
+    your_best = next(
+        (a for a in attempts if a.get("email") == current["email"]), None
+    )
     return templates.TemplateResponse(
         request=request,
         name="ranking.html",
@@ -1077,6 +1090,7 @@ def ranking_page(request: Request):
             "active_page": "ranking",
             "current_user": current,
             "attempts": attempts,
+            "your_best": your_best,
         },
     )
 

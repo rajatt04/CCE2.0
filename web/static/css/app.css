@@ -3652,6 +3652,121 @@ a.exam-badge {
   font-weight: 700;
 }
 
+/* Rank + photo + name merged into the single Student column */
+.rank-student {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rank-student .rank-badge,
+.rank-student .ranking-photo-img,
+.rank-student .ranking-default-icon {
+  flex: none;
+}
+
+.rank-student-name {
+  font-weight: 700;
+}
+
+td.rank-score,
+td.rank-submitted {
+  white-space: nowrap;
+}
+
+.your-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 16px;
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Mobile: compact rank cards instead of a horizontally scrolling table */
+.ranking-cards {
+  display: none;
+}
+
+.ranking-card-item {
+  padding: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.ranking-card-item.is-mine {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-low));
+  font-weight: 700;
+}
+
+.ranking-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ranking-card-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ranking-card-name small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.rank-card-score {
+  flex: none;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--md-sys-color-primary);
+  white-space: nowrap;
+}
+
+.rank-card-score small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ranking-card-meta {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 920px) {
+  .ranking-table-wrap {
+    display: none;
+  }
+
+  .ranking-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ranking-card {
+    padding: 24px 16px;
+  }
+}
+
 /* Sign up */
 .signup-card {
   width: min(480px, 100%);
