@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: cce2-0
+    name: ccewithpiyush
     env: python
     region: singapore
     plan: free
