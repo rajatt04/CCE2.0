@@ -2967,6 +2967,71 @@ a.exam-badge {
   margin-bottom: 14px;
 }
 
+/* Sign-up avatar picker: round circle + pencil edit button */
+.avatar-picker {
+  position: relative;
+  width: 112px;
+  margin: 4px auto 2px;
+}
+
+.avatar-circle {
+  width: 104px;
+  height: 104px;
+  border-radius: var(--shape-full);
+  background: var(--md-sys-color-surface-container-high);
+  border: 2px solid var(--md-sys-color-outline-variant);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+.avatar-circle:hover {
+  border-color: var(--md-sys-color-primary);
+}
+
+.avatar-default-icon {
+  font-size: 66px;
+  background: linear-gradient(145deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.avatar-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-edit-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--shape-full);
+  border: 2.5px solid var(--md-sys-color-surface);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--md-sys-elevation-2);
+  transition: transform 0.15s ease, filter 0.15s ease;
+  z-index: 1;
+}
+
+.avatar-edit-btn:hover {
+  transform: scale(1.1);
+  filter: brightness(1.06);
+}
+
+.avatar-edit-btn .material-symbols-rounded {
+  font-size: 19px;
+}
+
 @media (max-width: 560px) {
   .email-domain-field {
     flex-wrap: wrap;

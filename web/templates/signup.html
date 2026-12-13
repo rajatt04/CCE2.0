@@ -58,15 +58,20 @@
         </span>
       </label>
 
-      <label class="login-field">
+      <div class="login-field">
         <span>Profile picture <em class="optional-tag">optional</em></span>
-        <span class="upload-field">
-          <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
-          <input type="file" name="profile_image" id="profile-image-input" accept="image/png,image/jpeg,image/webp">
-          <img class="upload-preview" id="profile-image-preview" alt="Profile picture preview" hidden>
-        </span>
-        <span class="field-hint">PNG, JPG or WebP, up to 2 MB — Cloudinary par save hogi. Not mandatory, skip kar sakte ho.</span>
-      </label>
+        <div class="avatar-picker">
+          <div class="avatar-circle" id="avatar-circle" title="Profile picture">
+            <span class="material-symbols-rounded avatar-default-icon" id="avatar-default-icon" aria-hidden="true">account_circle</span>
+            <img class="avatar-preview" id="profile-image-preview" alt="Profile picture preview" hidden>
+          </div>
+          <button type="button" class="avatar-edit-btn" id="avatar-edit-btn" aria-label="Upload profile picture" title="Upload profile picture">
+            <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+          </button>
+          <input type="file" name="profile_image" id="profile-image-input" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <span class="field-hint">Pencil button dabaa kar photo chuno — PNG, JPG or WebP, up to 2 MB, Cloudinary par save hogi. Not mandatory, skip kar sakte ho.</span>
+      </div>
 
       <button class="btn filled large wide" type="submit">
         <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
@@ -95,15 +100,25 @@
 
     var input = document.getElementById("profile-image-input");
     var img = document.getElementById("profile-image-preview");
+    var defaultIcon = document.getElementById("avatar-default-icon");
+    var editBtn = document.getElementById("avatar-edit-btn");
+    var circle = document.getElementById("avatar-circle");
+    function openPicker() {
+      input.click();
+    }
+    editBtn.addEventListener("click", openPicker);
+    circle.addEventListener("click", openPicker);
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
       if (!file) {
         img.hidden = true;
         img.removeAttribute("src");
+        defaultIcon.hidden = false;
         return;
       }
       img.src = URL.createObjectURL(file);
       img.hidden = false;
+      defaultIcon.hidden = true;
     });
   })();
 </script>
