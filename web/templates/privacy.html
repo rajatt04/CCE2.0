@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — CCE 2.0{% endblock %}
+{% block description %}How CCE 2.0 handles your account details, profile picture and mock test results.{% endblock %}
+
+{% block content %}
+<section class="privacy-section">
+  <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">privacy_tip</span> Privacy</span>
+  <h1>Privacy Policy</h1>
+  <p class="privacy-updated">Last updated: December 2026</p>
+
+  <div class="privacy-body">
+    <h2>What we collect</h2>
+    <ul>
+      <li><strong>Account details:</strong> your name and email address when you sign up. Your password is stored only as a secure hash — never in plain text.</li>
+      <li><strong>Profile picture:</strong> only if you choose to upload one. It is stored with our image provider (Cloudinary) and linked to your account.</li>
+      <li><strong>Test data:</strong> the mocks you submit, including your score, accuracy, time taken and submission time. These power your recent-attempts list and the ranking page.</li>
+      <li><strong>Session cookie:</strong> a signed cookie that keeps you signed in. We do not use advertising trackers.</li>
+    </ul>
+
+    <h2>How it is used</h2>
+    <p>Your details are used only to run CCE 2.0: signing you in, showing your profile and recent attempts, and ranking submitted scores. Your name, optional profile picture and mock scores appear on the ranking page for signed-in aspirants.</p>
+
+    <h2>What we do not do</h2>
+    <p>We do not sell your personal data, and we do not share it with advertisers or third-party recruiters.</p>
+
+    <h2>Questions</h2>
+    <p>If you have a question about this policy or want your data removed, open an issue on our <a href="https://github.com/rajatt04/CCE2.0" target="_blank" rel="noopener">GitHub repository</a>.</p>
+  </div>
+</section>
+{% endblock %}

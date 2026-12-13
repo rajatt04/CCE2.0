@@ -88,6 +88,43 @@
     });
   }
 
+  // Pre-test default language (Mock Test page): stored as cce.lang, which
+  // the test screen reads as its starting language.
+  function paintLang() {
+    var lang = "en";
+    try {
+      lang = localStorage.getItem("cce.lang") === "gu" ? "gu" : "en";
+    } catch (error) {
+      /* storage may be blocked */
+    }
+    document.querySelectorAll("[data-set-lang]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.setLang === lang));
+    });
+  }
+
+  document.querySelectorAll("[data-set-lang]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      try {
+        localStorage.setItem("cce.lang", button.dataset.setLang === "gu" ? "gu" : "en");
+      } catch (error) {
+        /* storage may be blocked */
+      }
+      paintLang();
+      if (window.CCE && typeof window.CCE.snackbar === "function") {
+        window.CCE.snackbar("Default language saved — your next mock starts in " + (button.dataset.setLang === "gu" ? "Gujarati" : "English") + ".");
+      }
+    });
+  });
+
+  paintLang();
+
+  // Blueprint card starts collapsed on small screens to save scrolling.
+  document.querySelectorAll(".blueprint-details").forEach(function (details) {
+    if (window.matchMedia("(max-width: 920px)").matches) {
+      details.removeAttribute("open");
+    }
+  });
+
   paintSettings();
 
   var snackbar = document.getElementById("snackbar");

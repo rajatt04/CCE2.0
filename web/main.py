@@ -351,6 +351,18 @@ def health():
     }
 
 
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="privacy.html",
+        context={
+            "active_page": "",
+            "current_user": get_current_user(request),
+        },
+    )
+
+
 @app.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request):
     return templates.TemplateResponse(
@@ -387,12 +399,49 @@ def home(request: Request):
 
 @app.get("/papers", response_class=HTMLResponse)
 def papers_page(request: Request):
-    if not get_current_user(request):
+    current = get_current_user(request)
+    if not current:
         return RedirectResponse("/login", status_code=302)
+    recent_attempts = []
+    best_score = None
+    attempts_count = 0
+    try:
+        attempts_count = attempts_col().count_documents({"email": current["email"]})
+        docs = list(
+            attempts_col()
+            .find({"email": current["email"]}, {"_id": 0})
+            .sort("submitted_at", -1)
+            .limit(20)
+        )
+        best_doc = (
+            attempts_col()
+            .find({"email": current["email"]}, {"_id": 0, "score": 1})
+            .sort("score", -1)
+            .limit(1)
+            .next()
+        )
+        if best_doc:
+            best_score = best_doc.get("score") or 0
+        for attempt in docs[:5]:
+            attempt["date_display"], attempt["time_display"] = format_date_and_time(
+                attempt.get("submitted_at")
+            )
+            attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
+            recent_attempts.append(attempt)
+    except Exception:
+        recent_attempts = []
+        best_score = None
+        attempts_count = 0
     return templates.TemplateResponse(
         request=request,
         name="papers.html",
-        context={"active_page": "papers", "current_user": get_current_user(request)},
+        context={
+            "active_page": "papers",
+            "current_user": current,
+            "recent_attempts": recent_attempts,
+            "best_score": best_score,
+            "attempts_count": attempts_count,
+        },
     )
 
 
