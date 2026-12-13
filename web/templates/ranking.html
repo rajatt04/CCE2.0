@@ -14,7 +14,10 @@
 
     {% if attempts %}
     {% if your_best %}
-    <p class="your-rank-pill"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your best rank: <strong>#{{ your_best.rank }}</strong> · {{ your_best.score }} / {{ your_best.total }} · {% if your_best.paper == "Random" %}Random Mock{% else %}Paper {{ your_best.paper }}{% endif %}</p>
+    <div class="your-rank-pill">
+      <span class="your-rank-line"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your best rank: <strong>#{{ your_best.rank }}</strong></span>
+      <span class="your-rank-detail">{{ your_best.score }} / {{ your_best.total }} · {% if your_best.paper == "Random" %}Random Mock{% else %}Paper {{ your_best.paper }}{% endif %}</span>
+    </div>
     {% endif %}
     <div class="profile-table-wrap ranking-table-wrap">
       <table class="profile-table">
@@ -56,7 +59,12 @@
           <span class="rank-student"><span class="rank-badge{% if a.rank <= 3 %} rank-{{ a.rank }}{% endif %}">#{{ a.rank }}</span>{% if a.profile_image_url %}<img class="avatar-img ranking-photo-img" src="{{ a.profile_image_url }}" alt="" width="34" height="34">{% else %}<span class="material-symbols-rounded ranking-default-icon" aria-hidden="true">account_circle</span>{% endif %}<span class="ranking-card-name">{{ a.name }}<small>{% if a.paper == "Random" %}Random Mock{% else %}Paper {{ a.paper }}{% endif %}</small></span></span>
           <strong class="rank-card-score">{{ a.score }}<small> / {{ a.total }}</small></strong>
         </div>
-        <p class="ranking-card-meta">{{ a.accuracy }}% accuracy · {{ a.duration_display }} · ✓ {{ a.correct }} · ✗ {{ a.wrong }} · – {{ a.unattempted }} · {{ a.submitted_display }}</p>
+        <div class="ranking-card-stats">
+          <div class="ranking-stat"><span>Accuracy</span><strong>{{ a.accuracy }}%</strong></div>
+          <div class="ranking-stat"><span>Time</span><strong>{{ a.duration_display }}</strong></div>
+          <div class="ranking-stat ranking-stat-responses"><span>Responses</span><strong>{{ a.correct }}<span class="resp-ok">✓</span> · {{ a.wrong }}<span class="resp-bad">✗</span> · {{ a.unattempted }}<span class="resp-skip">–</span></strong></div>
+        </div>
+        <p class="ranking-card-time">{{ a.submitted_display }}</p>
       </li>
       {% endfor %}
     </ol>

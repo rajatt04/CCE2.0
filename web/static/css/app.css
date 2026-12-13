@@ -3748,9 +3748,12 @@ a.exam-badge {
 .rank-badge {
   display: inline-grid;
   place-items: center;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  font-size: 14px;
   border-radius: var(--shape-full);
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface-variant);
@@ -3802,16 +3805,32 @@ td.rank-submitted {
 
 .your-rank-pill {
   display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   margin: 0 0 18px;
-  padding: 10px 16px;
-  border-radius: var(--shape-full);
+  padding: 12px 18px;
+  border-radius: 20px;
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   font-size: 14px;
   font-weight: 700;
+}
+
+.your-rank-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.your-rank-line .material-symbols-rounded {
+  color: var(--md-sys-color-primary);
+}
+
+.your-rank-detail {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* Mobile: compact rank cards instead of a horizontally scrolling table */
@@ -3866,11 +3885,55 @@ td.rank-submitted {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.ranking-card-meta {
-  margin: 10px 0 0;
-  font-size: 13px;
+.ranking-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.ranking-stat {
+  min-width: 0;
+}
+
+.ranking-stat > span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--md-sys-color-on-surface-variant);
-  overflow-wrap: anywhere;
+}
+
+.ranking-stat > strong {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ranking-stat-responses > strong {
+  font-size: 13px;
+}
+
+.resp-ok {
+  color: #2e9e5b;
+}
+
+.resp-bad {
+  color: #d64545;
+}
+
+.resp-skip {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ranking-card-time {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 @media (max-width: 920px) {
