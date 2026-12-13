@@ -4,13 +4,10 @@
 
   var root = document.documentElement;
   var DESIGN_NAMES = {
-    official: "Official",
-    britney: "Britney",
     montserrat: "Montserrat",
-    pretendard: "Pretendard",
-    teko: "Teko",
     volkhov: "Volkhov"
   };
+  var DEFAULT_DESIGN = "volkhov";
 
   function store(key, value) {
     try {
@@ -22,7 +19,11 @@
 
   function paintSettings() {
     var theme = root.dataset.theme === "dark" ? "dark" : "light";
-    var design = root.dataset.design || "official";
+    var design = DESIGN_NAMES[root.dataset.design] ? root.dataset.design : DEFAULT_DESIGN;
+    if (root.dataset.design !== design) {
+      root.dataset.design = design;
+      store("cce.design", design);
+    }
     document.querySelectorAll("[data-set-theme]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme));
     });
@@ -31,7 +32,7 @@
     });
     var nameEl = document.getElementById("current-design-name");
     if (nameEl) {
-      nameEl.textContent = DESIGN_NAMES[design] || "Official";
+      nameEl.textContent = DESIGN_NAMES[design] || "Volkhov";
     }
   }
 

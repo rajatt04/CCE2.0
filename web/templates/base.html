@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}CCE 2.0 — GSSSB CCE Practice{% endblock %}</title>
   <meta name="description" content="{% block description %}Practice for the GSSSB Combined Competitive Examination (Class-III, Group A &amp; B) with 40 solved papers and 6,000 bilingual questions.{% endblock %}">
-  <meta name="theme-color" content="#C9EECF" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#04140B" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0C0A0A" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/static/favicon.svg?v=3" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Teko:wght@500;600;700&family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Volkhov:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="/static/css/app.css?v=16">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Volkhov:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css?v=17">
   <script>
     (function () {
       try {
         var stored = localStorage.getItem("cce.theme");
         var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = stored || (dark ? "dark" : "light");
-        document.documentElement.dataset.design = localStorage.getItem("cce.design") || "official";
+        var savedDesign = localStorage.getItem("cce.design");
+        document.documentElement.dataset.design = (savedDesign === "montserrat" || savedDesign === "volkhov") ? savedDesign : "volkhov";
         if (window.location.pathname === "/papers") {
           sessionStorage.removeItem("cce2.signupImage");
         }
@@ -130,7 +130,7 @@
 
   <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 
-  <script src="/static/js/app.js?v=8" defer></script>
+  <script src="/static/js/app.js?v=9" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
