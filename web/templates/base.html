@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Teko:wght@500;600;700&family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Volkhov:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="/static/css/app.css?v=14">
+  <link rel="stylesheet" href="/static/css/app.css?v=15">
   <script>
     (function () {
       try {
@@ -28,7 +28,7 @@
   </script>
   {% block head %}{% endblock %}
 </head>
-<body{% if active_page == "login" %} class="auth-page"{% endif %}>
+<body{% if active_page == "login" %} class="auth-page"{% elif active_page == "signup" %} class="auth-page signup-page"{% endif %}>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="app-bar">

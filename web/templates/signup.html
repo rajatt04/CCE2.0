@@ -39,22 +39,13 @@
         </span>
       </label>
 
-      <div class="login-field">
+      <label class="login-field">
         <span>Email *</span>
-        <div class="email-domain-field">
-          <span class="search-field login-input email-local-input">
-            <span class="material-symbols-rounded" aria-hidden="true">mail</span>
-            <input type="text" name="email_local" id="email-local" value="{{ form_email_local }}" required autocomplete="username" placeholder="yourname" pattern="[A-Za-z0-9._%+\-]+" title="Only letters, numbers, dots, underscores or hyphens">
-          </span>
-          <span class="email-at" aria-hidden="true">@</span>
-          <select class="domain-select" name="email_domain" id="email-domain" required aria-label="Email domain">
-            {% for domain in domains %}
-            <option value="{{ domain }}"{% if domain == form_email_domain %} selected{% endif %}>@{{ domain }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <span class="field-hint">Your email will be: <strong id="email-preview">{{ form_email_local or "yourname" }}@{{ form_email_domain }}</strong></span>
-      </div>
+        <span class="search-field login-input">
+          <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+          <input type="email" id="signup-email" name="email" value="{{ form_email }}" required autocomplete="email" placeholder="you@example.com">
+        </span>
+      </label>
 
       <label class="login-field">
         <span>Password *</span>
@@ -92,17 +83,6 @@
 {% block scripts %}
 <script>
   (function () {
-    var local = document.getElementById("email-local");
-    var domain = document.getElementById("email-domain");
-    var preview = document.getElementById("email-preview");
-    function updatePreview() {
-      var name = (local.value || "yourname").trim() || "yourname";
-      preview.textContent = name + "@" + domain.value;
-    }
-    local.addEventListener("input", updatePreview);
-    domain.addEventListener("change", updatePreview);
-    updatePreview();
-
     var input = document.getElementById("profile-image-input");
     var img = document.getElementById("profile-image-preview");
     var defaultIcon = document.getElementById("avatar-default-icon");

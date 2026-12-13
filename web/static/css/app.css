@@ -3861,39 +3861,16 @@ a.exam-badge {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.email-domain-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* On the Signup page the header keeps a single auth action: Sign In.
+   The filled "Create account" button would duplicate the card CTA. */
+.signup-page .app-bar-actions .btn.filled[href="/signup"] {
+  display: none;
 }
 
-.email-domain-field .email-local-input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.email-at {
-  font-weight: 900;
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.domain-select {
-  height: 52px;
-  padding: 0 12px;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--shape-full);
-  background: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.domain-select:focus {
-  outline: 0;
-  border-color: var(--md-sys-color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+.signup-page .app-bar-actions .btn.text[href="/login"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  box-shadow: var(--md-sys-elevation-1);
 }
 
 .upload-field {
@@ -4598,16 +4575,6 @@ a.exam-badge {
   }
 }
 
-@media (max-width: 560px) {
-  .email-domain-field {
-    flex-wrap: wrap;
-  }
-
-  .domain-select {
-    flex: 1 1 100%;
-  }
-}
-
 /* ==========================================================================
    Mobile polish (all pages): no horizontal overflow, wrapping header,
    touch-friendly controls, readable tables/cards on small screens.
@@ -4697,6 +4664,10 @@ body {
 @media (max-width: 480px) {
   .app-bar-actions .btn.text {
     display: none;
+  }
+
+  .signup-page .app-bar-actions .btn.text {
+    display: inline-flex;
   }
 
   .hero-card-head {

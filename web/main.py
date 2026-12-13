@@ -726,23 +726,6 @@ async def reset_password_submit(request: Request):
     return RedirectResponse("/login?notice=password_reset", status_code=303)
 
 
-# Domains offered in the sign-up email chooser.
-EMAIL_DOMAINS = [
-    "gmail.com",
-    "yahoo.com",
-    "yahoo.in",
-    "outlook.com",
-    "outlook.in",
-    "outlook.us",
-    "outlook.uk",
-    "outlook.ca",
-    "outlook.au",
-    "hotmail.com",
-    "ecgc.in",
-    "zohomail.com",
-    "zoho.com",
-    "zoho.in",
-]
 MAX_PROFILE_IMAGE_BYTES = 2 * 1024 * 1024  # 2 MB
 PROFILE_IMAGE_TYPES = {"image/png": "png", "image/jpeg": "jpeg", "image/webp": "webp"}
 
@@ -788,13 +771,11 @@ def _signup_template(request: Request, error: str | None, values: dict[str, str]
         request=request,
         name="signup.html",
         context={
-            "active_page": "",
+            "active_page": "signup",
             "current_user": None,
             "error": error,
-            "domains": EMAIL_DOMAINS,
             "form_name": values.get("name", ""),
-            "form_email_local": values.get("email_local", ""),
-            "form_email_domain": values.get("email_domain", "gmail.com"),
+            "form_email": values.get("email", ""),
         },
         status_code=status_code,
     )
@@ -811,33 +792,35 @@ def signup_page(request: Request):
 async def signup_submit(
     request: Request,
     name: str = Form(...),
-    email_local: str = Form(...),
-    email_domain: str = Form(...),
+    email: str = Form(""),
+    email_local: str = Form(""),
+    email_domain: str = Form(""),
     password: str = Form(...),
     confirm_password: str = Form(...),
     profile_image: UploadFile | None = File(None),
 ):
-    values = {"name": name, "email_local": email_local, "email_domain": email_domain}
+    raw_email = email.strip().lower()
+    if not raw_email and email_local.strip():
+        local_part = email_local.strip().lower().lstrip("@")
+        domain_part = email_domain.strip().lower().lstrip("@")
+        raw_email = f"{local_part}@{domain_part}" if local_part else ""
+    values = {"name": name, "email": raw_email}
     name = name.strip()[:60]
-    local = email_local.strip().lower()
-    domain = email_domain.strip().lower().lstrip("@")
 
     if not name:
         return _signup_template(request, "Name is mandatory. Please enter your full name.", values)
-    if not re.fullmatch(r"[a-z0-9._%+\-]+", local or ""):
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", raw_email or ""):
         return _signup_template(
             request,
-            "Enter a valid email name (letters, numbers, dots, underscores or hyphens).",
+            "Enter a valid email address (for example, yourname@gmail.com).",
             values,
         )
-    if domain not in EMAIL_DOMAINS:
-        return _signup_template(request, "Please choose a valid email domain from the list.", values)
     if len(password) < 6:
         return _signup_template(request, "Password must be at least 6 characters.", values)
     if password != confirm_password:
         return _signup_template(request, "Password and confirmation do not match.", values)
 
-    email = f"{local}@{domain}"
+    email = raw_email
 
     image_bytes: bytes | None = None
     image_type = ""
