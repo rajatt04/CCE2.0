@@ -351,6 +351,22 @@ def health():
     }
 
 
+@app.get("/exam-details", response_class=HTMLResponse)
+def exam_details_page(request: Request):
+    ist = timezone(timedelta(hours=5, minutes=30))
+    now = datetime.now(timezone.utc)
+    return templates.TemplateResponse(
+        request=request,
+        name="exam-details.html",
+        context={
+            "active_page": "exam",
+            "current_user": get_current_user(request),
+            "applications_open": now <= datetime(2026, 11, 30, 23, 59, tzinfo=ist),
+            "fee_open": now <= datetime(2026, 12, 2, 23, 59, tzinfo=ist),
+        },
+    )
+
+
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy_page(request: Request):
     return templates.TemplateResponse(
@@ -1042,10 +1058,13 @@ def submit_paper(number: int, payload: SubmitPayload, request: Request):
                 section["score"] += 1
             else:
                 totals["wrong"] += 1
+                totals["score"] -= 0.25
                 section["wrong"] += 1
+                section["score"] -= 0.25
 
         review[qid] = {"scored": True, "correct": correct, "chosen": chosen}
 
+    totals["score"] = round(totals["score"], 2)
     accuracy = round(totals["correct"] * 100 / totals["attempted"], 1) if totals["attempted"] else 0.0
     totals["accuracy"] = accuracy
 
@@ -1100,7 +1119,7 @@ class MockSubmitPayload(BaseModel):
 
 
 def _score_questions(questions: list[dict[str, Any]], answers: dict[str, int]):
-    """Score fetched question docs (same rules as paper submit)."""
+    """Score fetched question docs. Official Tier-1 marking: +1 correct, -0.25 wrong, 0 unattempted."""
     review: dict[str, dict[str, Any]] = {}
     sections: list[dict[str, Any]] = []
     section_index: dict[str, dict[str, Any]] = {}
@@ -1148,9 +1167,14 @@ def _score_questions(questions: list[dict[str, Any]], answers: dict[str, int]):
                 section["score"] += 1
             else:
                 totals["wrong"] += 1
+                totals["score"] -= 0.25
                 section["wrong"] += 1
+                section["score"] -= 0.25
         review[qid] = {"scored": True, "correct": correct, "chosen": chosen}
 
+    totals["score"] = round(totals["score"], 2)
+    for section in sections:
+        section["score"] = round(section["score"], 2)
     totals["accuracy"] = (
         round(totals["correct"] * 100 / totals["attempted"], 1) if totals["attempted"] else 0.0
     )

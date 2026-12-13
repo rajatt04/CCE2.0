@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Exam Details — GSSSB CCE Advt. 468/202627{% endblock %}
+{% block description %}Full GSSSB CCE Class-III details: vacancies, important dates, eligibility, exam fee, Tier-1 pattern with −0.25 negative marking, and Mains pattern for Group A & B.{% endblock %}
+
+{% block content %}
+<section class="exam-hero">
+  <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">verified</span> Advt. No. 468/202627 · 03 Nov 2026</span>
+  <h1>GSSSB CCE — Class-III (Group A &amp; B)</h1>
+  <p>Gujarat Subordinate Services Selection Board (GSSSB), Gandhinagar — Combined Competitive Examination. Everything in one place: vacancies, dates, eligibility, fee and the full exam pattern.</p>
+  <div class="exam-hero-chips">
+    {% if applications_open %}
+    <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">event_available</span> Applications open till 30 Nov 2026</span>
+    {% else %}
+    <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span> Application window closed on 30 Nov 2026</span>
+    {% endif %}
+    <span class="chip"><span class="material-symbols-rounded" aria-hidden="true">groups</span> 1,237 vacancies</span>
+    <span class="chip"><span class="material-symbols-rounded" aria-hidden="true">call</span> Helpline 079-23258916</span>
+  </div>
+
+  <div class="exam-facts">
+    <div class="card exam-fact"><strong>1,237</strong><span>Total vacancies</span><small>243 Group A · 994 Group B</small></div>
+    <div class="card exam-fact"><strong>05 – 30 Nov 2026</strong><span>Application window</span><small>Fee till 02 Dec 2026</small></div>
+    <div class="card exam-fact"><strong>₹400 – ₹500</strong><span>Exam fee</span><small>Refundable on appearance</small></div>
+    <div class="card exam-fact"><strong>20 – 35 yrs</strong><span>Age limit</span><small>Relaxation up to 45 yrs</small></div>
+  </div>
+</section>
+
+<section class="section exam-section">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">event</span> Important dates</span>
+    <h2>Dates &amp; official links</h2>
+  </div>
+  <div class="exam-grid2">
+    <article class="card exam-card">
+      <h3>Key dates</h3>
+      <div class="exam-row"><span>Application start</span><strong>05 Nov 2026 · 2:00 PM IST</strong></div>
+      <div class="exam-row"><span>Application end</span><strong>30 Nov 2026 · 11:59 PM IST</strong></div>
+      <div class="exam-row"><span>Fee payment end</span><strong>02 Dec 2026 · 11:59 PM IST</strong></div>
+      <div class="exam-row"><span>Eligibility cutoff date</span><strong>30 Nov 2026</strong></div>
+      <p class="exam-fineprint">{% if applications_open %}Applications are currently open — apply before 30 Nov 2026, 11:59 PM IST.{% elif fee_open %}The application window has closed; fee payment is open till 02 Dec 2026, 11:59 PM IST.{% else %}The application and fee-payment windows for this advertisement have closed. Watch the official website for the exam schedule.{% endif %}</p>
+    </article>
+    <article class="card exam-card">
+      <h3>Exam fee &amp; official websites</h3>
+      <div class="exam-row"><span>Unreserved candidates</span><strong>₹500</strong></div>
+      <div class="exam-row"><span>Reserved categories &amp; all women</span><strong>₹400</strong></div>
+      <div class="exam-row"><span>Payment mode</span><strong>Online only — Debit Card, Net Banking, UPI, Wallets via OJAS</strong></div>
+      <div class="exam-row"><span>Refund</span><strong>Fee is refundable on appearance in the exam</strong></div>
+      <div class="exam-links">
+        <a class="btn filled" href="https://ojas.gujarat.gov.in" target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">open_in_new</span> {% if applications_open %}Apply on OJAS{% else %}OJAS portal{% endif %}</a>
+        <a class="btn outlined" href="https://gsssb.gujarat.gov.in" target="_blank" rel="noopener"><span class="material-symbols-rounded" aria-hidden="true">open_in_new</span> Official updates</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section exam-section">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">groups</span> Vacancies</span>
+    <h2>1,237 posts — Group A &amp; Group B</h2>
+    <p>Group A has 243 vacancies across 8 posts. Group B is a single cadre: Junior Clerk.</p>
+  </div>
+  <div class="exam-grid2">
+    <article class="card exam-card">
+      <h3>Group A — 243 vacancies</h3>
+      <div class="profile-table-wrap">
+        <table class="profile-table">
+          <thead><tr><th>Post</th><th>Vacancies</th><th>Fixed pay (5 years)</th></tr></thead>
+          <tbody>
+            <tr><td>Sub Registrar, Grade-1</td><td>6</td><td>₹48,500 / month</td></tr>
+            <tr><td>Sub Registrar, Grade-2</td><td>15</td><td>₹40,800 / month</td></tr>
+            <tr><td>Assistant Tribal Development Officer</td><td>50</td><td>₹48,500 / month</td></tr>
+            <tr><td>Social Welfare Inspector</td><td>89</td><td>₹40,800 / month</td></tr>
+            <tr><td>Office Superintendent</td><td>7</td><td>₹48,500 / month</td></tr>
+            <tr><td>Office Assistant</td><td>15</td><td>₹25,000 / month</td></tr>
+            <tr><td>Head Clerk</td><td>10</td><td>₹40,800 / month</td></tr>
+            <tr><td>Senior Clerk</td><td>51</td><td>₹25,000 / month</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article class="card exam-card">
+      <h3>Group B — 994 vacancies</h3>
+      <div class="exam-row"><span>Junior Clerk</span><strong>994</strong></div>
+      <div class="exam-row"><span>Fixed pay (5 years)</span><strong>₹25,000 / month</strong></div>
+      <div class="exam-row"><span>Group A + Group B</span><strong>243 + 994 = 1,237</strong></div>
+      <p class="exam-fineprint">Stage-1 is common for Group A and Group B. Mains papers differ by group — see the pattern below.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section exam-section">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">ballot</span> Eligibility</span>
+    <h2>Who can apply</h2>
+  </div>
+  <div class="exam-grid2">
+    <article class="card exam-card">
+      <h3>Criteria</h3>
+      <div class="exam-row"><span>Education</span><strong>Bachelor's degree (Graduate) from a recognized university or equivalent</strong></div>
+      <div class="exam-row"><span>Computer knowledge</span><strong>Basic computer certificate/subject as per Gujarat Civil Services Rules, 1967 — to be submitted before appointment</strong></div>
+      <div class="exam-row"><span>Language</span><strong>Adequate knowledge of Gujarati or Hindi or both</strong></div>
+      <div class="exam-row"><span>Age limit</span><strong>20 to 35 years (relaxation cap: 45 years)</strong></div>
+      <p class="exam-fineprint">Eligibility is judged as on the cutoff date: 30 Nov 2026.</p>
+    </article>
+    <article class="card exam-card">
+      <h3>Age relaxation</h3>
+      <div class="profile-table-wrap">
+        <table class="profile-table">
+          <thead><tr><th>Category</th><th>Relaxation</th></tr></thead>
+          <tbody>
+            <tr><td>General female</td><td>5 years</td></tr>
+            <tr><td>Reserved male</td><td>5 years</td></tr>
+            <tr><td>Reserved female</td><td>10 years</td></tr>
+            <tr><td>General PwD male</td><td>10 years</td></tr>
+            <tr><td>General PwD female</td><td>15 years</td></tr>
+            <tr><td>Reserved PwD male</td><td>15 years</td></tr>
+            <tr><td>Reserved PwD female</td><td>20 years</td></tr>
+            <tr><td>Ex-servicemen</td><td>Length of military service + 3 years</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section exam-section">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">filter_1</span> Stage 1 · Preliminary</span>
+    <h2>Tier-1 pattern — exactly what you practice here</h2>
+    <p>Common for Group A and Group B. MCQ screening test only — its marks are not counted in the final merit.</p>
+  </div>
+  <article class="card exam-card">
+    <div class="exam-chip-row">
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">quiz</span> 150 questions · 150 marks</span>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">timer</span> 120 minutes</span>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">stars</span> 40% minimum qualifying</span>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">leaderboard</span> Mains shortlist: 7× vacancies, category-wise</span>
+      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">accessible</span> PwD extra time: 20 min per hour</span>
+    </div>
+    <div class="weight-row"><span class="weight-name">English</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">General Awareness &amp; Current Affairs</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
+    <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60<small>40%</small></strong><div class="meter"><span style="--value: 40%"></span></div></div>
+    <div class="exam-callout"><span class="material-symbols-rounded" aria-hidden="true">warning</span><span><strong>Negative marking: −0.25 marks for every wrong answer.</strong> Correct answer +1, unattempted 0. CCE 2.0 mock tests use this same official marking — guess carefully!</span></div>
+  </article>
+</section>
+
+<section class="section exam-section">
+  <div class="section-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">filter_2</span> Stage 2 · Mains</span>
+    <h2>Mains pattern by group</h2>
+    <p>Minimum 40% qualifying marks required in each mains paper. There is no waiting list.</p>
+  </div>
+  <div class="exam-grid2">
+    <article class="card exam-card">
+      <h3>Group A — Descriptive · 350 marks</h3>
+      <div class="profile-table-wrap">
+        <table class="profile-table">
+          <thead><tr><th>Paper</th><th>Subject</th><th>Marks</th><th>Duration</th><th>Medium</th></tr></thead>
+          <tbody>
+            <tr><td>Paper-I</td><td>Gujarati Language Skill</td><td>100</td><td>3 hours</td><td>Gujarati</td></tr>
+            <tr><td>Paper-II</td><td>English Language Skill</td><td>100</td><td>3 hours</td><td>English</td></tr>
+            <tr><td>Paper-III</td><td>General Studies (56 questions)</td><td>150</td><td>3 hours</td><td>Gujarati</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article class="card exam-card">
+      <h3>Group B — MCQ · 200 marks · 120 minutes</h3>
+      <div class="exam-row"><span>Indian State System and Constitution</span><strong>20</strong></div>
+      <div class="exam-row"><span>Indian Economy, State Economy, NITI Aayog</span><strong>20</strong></div>
+      <div class="exam-row"><span>Public Administration and Governance</span><strong>20</strong></div>
+      <div class="exam-row"><span>Discipline and Ethics in Public Service</span><strong>10</strong></div>
+      <div class="exam-row"><span>Information on Various Government Schemes</span><strong>30</strong></div>
+      <div class="exam-row"><span>Regional, National and International Important Events (Current Affairs)</span><strong>30</strong></div>
+      <div class="exam-row"><span>History and Geography of Gujarat</span><strong>20</strong></div>
+      <div class="exam-row"><span>Cultural Heritage of Gujarat (Art and Literature)</span><strong>10</strong></div>
+      <div class="exam-row"><span>Gujarati and English</span><strong>20</strong></div>
+      <div class="exam-row"><span>Science, Environment and Information Technology</span><strong>20</strong></div>
+      <div class="weight-total"><span>Total</span><strong>200 marks</strong></div>
+    </article>
+  </div>
+</section>
+
+<section class="cta-band mock-cta">
+  <div>
+    <h2>Practice the Tier-1 pattern now.</h2>
+    <p>150 questions · 120 minutes · −0.25 negative marking — just like the real preliminary exam.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn filled large" href="/papers"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start a random mock test</a>
+  </div>
+</section>
+
+<p class="exam-disclaimer">Summary of Advt. No. 468/202627 dated 03 Nov 2026, Gujarat Subordinate Services Selection Board (GSSSB), Gandhinagar. Always verify dates and rules with the official notification at <a href="https://gsssb.gujarat.gov.in" target="_blank" rel="noopener">gsssb.gujarat.gov.in</a>. CCE 2.0 is an independent practice platform, not affiliated with GSSSB.</p>
+{% endblock %}
