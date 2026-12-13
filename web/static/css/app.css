@@ -1427,6 +1427,7 @@ button {
 
 .stat strong {
   display: block;
+  white-space: nowrap;
   font-family: var(--font-heading);
   font-size: clamp(28px, 3vw, 38px);
   font-weight: 900;
@@ -4451,7 +4452,7 @@ body {
 }
 
 @media (max-width: 480px) {
-  .app-bar-actions .btn.outlined {
+  .app-bar-actions .btn.text {
     display: none;
   }
 
