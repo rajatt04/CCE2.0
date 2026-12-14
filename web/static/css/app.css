@@ -6011,6 +6011,7 @@ button.sectional-card {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+  margin-top: 28px;
   margin-bottom: 22px;
 }
 
@@ -6297,6 +6298,7 @@ button.sectional-card {
 }
 
 .subject-cta {
+  max-width: 100%;
   margin-top: 22px;
 }
 
@@ -6386,6 +6388,10 @@ button.sectional-card {
 
   .chart-wrap {
     padding-right: 10px;
+  }
+
+  .kpi-grid {
+    margin-top: 20px;
   }
 
   .subject-row {

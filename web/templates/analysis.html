@@ -73,9 +73,9 @@
       {% endfor %}
     </div>
     {% if weakest %}
-    <a class="btn filled subject-cta" href="{{ weakest.practise_url }}"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice Sectional Mock: {{ weakest.name }} →</a>
+    <a class="btn filled subject-cta" href="{{ weakest.practise_url }}"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice {% if weakest.name == "General Awareness and Current Affairs" %}General Awareness{% else %}{{ weakest.name }}{% endif %} <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
     {% else %}
-    <a class="btn filled subject-cta" href="/papers?mode=sectional"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice Sectional Mock →</a>
+    <a class="btn filled subject-cta" href="/papers?mode=sectional"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice a section <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
     {% endif %}
   </section>
 </section>
