@@ -10,11 +10,11 @@
       Leaderboard
     </span>
     <h1>Ranking</h1>
-    <p class="profile-note">Every 150-mark full mock attempt is ranked here — highest first. Your sectional practice lives in <a href="/results?filter=sectional">My Results</a> and <a href="/analysis">Analysis</a>.</p>
+    <p class="profile-note">Every student appears once, ranked by their latest 150-mark full mock attempt — highest first. Your sectional practice lives in <a href="/results?filter=sectional">My Results</a> and <a href="/analysis">Analysis</a>.</p>
 
     {% if attempts %}
     {% if your_best %}
-    <div class="your-rank-pill"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your best rank: <strong>#{{ your_best.rank }}</strong> · {{ your_best.score }} / {{ your_best.total }} · Full Mock</div>
+    <div class="your-rank-pill"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your latest rank: <strong>#{{ your_best.rank }}</strong> · {{ your_best.score }} / {{ your_best.total }} · Full Mock</div>
     {% endif %}
     <div class="profile-table-wrap ranking-table-wrap">
       <table class="profile-table">

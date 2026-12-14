@@ -1108,16 +1108,31 @@ def ranking_page(request: Request):
     if not current:
         return RedirectResponse("/login", status_code=302)
     try:
-        attempts = list(
+        recent = list(
             attempts_col()
             .find({}, {"_id": 0})
-            .sort([("score", -1), ("accuracy", -1), ("submitted_at", 1)])
-            .limit(500)
+            .sort([("submitted_at", -1)])
+            .limit(2000)
         )
     except Exception:
-        attempts = []
-    # Public ranking is exclusively for 150-mark full mock attempts.
-    attempts = [a for a in attempts if not is_sectional_attempt(a)]
+        recent = []
+    # Public ranking shows every student once, using only their most recent
+    # full mock attempt. Sectional practice never enters this leaderboard.
+    latest_by_email: dict[str, dict[str, Any]] = {}
+    for attempt in recent:
+        if is_sectional_attempt(attempt):
+            continue
+        email = attempt.get("email") or ""
+        if email and email not in latest_by_email:
+            latest_by_email[email] = attempt
+    attempts = sorted(
+        latest_by_email.values(),
+        key=lambda a: (
+            -float(a.get("score") or 0),
+            -float(a.get("accuracy") or 0),
+            str(a.get("submitted_at") or ""),
+        ),
+    )[:500]
     # Join profile pictures from users so the ranking shows each student's photo.
     image_by_email: dict[str, str] = {}
     if attempts:
@@ -1144,8 +1159,7 @@ def ranking_page(request: Request):
         )
         attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
         attempt["is_mine"] = attempt.get("email") == current["email"]
-    # Attempts are already sorted best-first, so the first own entry is
-    # the signed-in user's best rank.
+    # Each student appears once, so this is the signed-in user's latest rank.
     your_best = next(
         (a for a in attempts if a.get("email") == current["email"]), None
     )
