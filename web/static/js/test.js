@@ -5,6 +5,7 @@
   var body = document.body;
   var isMock = body.dataset.mock === "1";
   var sectionName = body.dataset.section || "";
+  var questionCount = body.dataset.count || "";
   var isSectional = isMock && !!sectionName;
   var paperNumber = Number(body.dataset.paper || 0);
   if (!isMock && !paperNumber) return;
@@ -12,7 +13,7 @@
     ? sectionName + " Sectional Mock"
     : (isMock ? "Full Mock" : "Paper " + paperNumber);
   var apiBase = isSectional
-    ? "/api/mock?section=" + encodeURIComponent(sectionName)
+    ? "/api/mock?section=" + encodeURIComponent(sectionName) + "&count=" + encodeURIComponent(questionCount)
     : (isMock ? "/api/mock" : "/api/papers/" + paperNumber);
   var submitBase = isSectional
     ? "/api/mock/submit?section=" + encodeURIComponent(sectionName)

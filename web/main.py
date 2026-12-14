@@ -535,7 +535,15 @@ def papers_page(request: Request):
             "recent_attempts": recent_attempts,
             "best_score": best_score,
             "attempts_count": attempts_count,
-            "sectional_blueprint": SECTIONAL_BLUEPRINT,
+            "sectional_blueprint": [
+                {
+                    **spec,
+                    "available": available_section_questions(
+                        spec["name"], spec["question_count"]
+                    ),
+                }
+                for spec in SECTIONAL_BLUEPRINT
+            ],
         },
     )
 
@@ -559,18 +567,21 @@ def test_page(request: Request, number: int):
 
 
 @app.get("/mock", response_class=HTMLResponse)
-def mock_test_page(request: Request, section: str = ""):
+def mock_test_page(request: Request, section: str = "", count: int | None = None):
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
     spec = get_sectional_spec(section) if section else None
     if section and spec is None:
         return RedirectResponse("/papers?mode=sectional", status_code=302)
+    if spec:
+        available = available_section_questions(spec["name"], spec["question_count"])
+        wanted = clamp_question_count(count, spec["question_count"], available)
     paper = (
         {
             "paper": "Sectional Mock",
-            "total_questions": spec["question_count"],
-            "total_marks": spec["marks"],
+            "total_questions": wanted,
+            "total_marks": wanted,
             "section": spec["name"],
         }
         if spec
@@ -581,12 +592,13 @@ def mock_test_page(request: Request, section: str = ""):
         name="test.html",
         context={
             "paper": paper,
-            "duration_seconds": spec["duration_minutes"] * 60 if spec else DURATION_SECONDS,
+            "duration_seconds": section_duration_minutes(wanted) * 60 if spec else DURATION_SECONDS,
             "active_page": "papers",
             "current_user": current,
             "is_mock": True,
             "is_sectional": bool(spec),
             "section_name": spec["name"] if spec else "",
+            "question_count": wanted if spec else 150,
         },
     )
 
@@ -1354,14 +1366,23 @@ MOCK_BLUEPRINT = [
     {"name": "Reasoning", "marks": 60, "question_count": 60},
 ]
 
-# Sectional mocks run at a realistic exam pace instead of inheriting the flat
-# 2-hour full-mock timer: 15 Q -> 15 min, 30 Q -> 30 min, 60 Q -> 50 min.
+# Official Tier-1 pace: 150 marks in 120 minutes = 0.8 minute per mark.
+# Every sectional mock derives its timer from the candidate's chosen question
+# count with this same rate (15 Q -> 12 min, 30 Q -> 24 min, 60 Q -> 48 min).
+FULL_MOCK_QUESTIONS = 150
+FULL_MOCK_MINUTES = 120
+
+
+def section_duration_minutes(question_count: int) -> int:
+    return max(5, round(int(question_count) * FULL_MOCK_MINUTES / FULL_MOCK_QUESTIONS))
+
+
 SECTIONAL_BLUEPRINT = [
     {
         "name": "English",
         "marks": 15,
         "question_count": 15,
-        "duration_minutes": 15,
+        "duration_minutes": 12,
         "icon": "translate",
         "description": "Language skills, grammar and comprehension.",
     },
@@ -1369,7 +1390,7 @@ SECTIONAL_BLUEPRINT = [
         "name": "Gujarati",
         "marks": 15,
         "question_count": 15,
-        "duration_minutes": 15,
+        "duration_minutes": 12,
         "icon": "language",
         "description": "ગુજરાતી ભાષા કૌશલ્ય, વ્યાકરણ અને સમજણ.",
     },
@@ -1377,7 +1398,7 @@ SECTIONAL_BLUEPRINT = [
         "name": "General Awareness and Current Affairs",
         "marks": 30,
         "question_count": 30,
-        "duration_minutes": 30,
+        "duration_minutes": 24,
         "icon": "public",
         "description": "Static GK, current events and Gujarat-specific facts.",
     },
@@ -1385,7 +1406,7 @@ SECTIONAL_BLUEPRINT = [
         "name": "Quantitative Aptitude",
         "marks": 30,
         "question_count": 30,
-        "duration_minutes": 30,
+        "duration_minutes": 24,
         "icon": "calculate",
         "description": "Numbers, arithmetic and maths shortcuts.",
     },
@@ -1393,7 +1414,7 @@ SECTIONAL_BLUEPRINT = [
         "name": "Reasoning",
         "marks": 60,
         "question_count": 60,
-        "duration_minutes": 50,
+        "duration_minutes": 48,
         "icon": "psychology",
         "description": "Logic, puzzles and analytical thinking.",
     },
@@ -1402,6 +1423,28 @@ SECTIONAL_BLUEPRINT = [
 
 def get_sectional_spec(section: str):
     return next((s for s in SECTIONAL_BLUEPRINT if s["name"] == section), None)
+
+
+def available_section_questions(section: str, fallback: int) -> int:
+    try:
+        return max(
+            1,
+            int(
+                questions_col().count_documents(
+                    {"section": section, "status": "active"}
+                )
+            ),
+        )
+    except Exception:
+        return max(1, int(fallback))
+
+
+def clamp_question_count(count, default: int, available: int) -> int:
+    try:
+        value = int(count) if count is not None else default
+    except (TypeError, ValueError):
+        value = default
+    return max(1, min(value, available))
 
 
 def is_sectional_attempt(attempt: dict[str, Any]) -> bool:
@@ -1503,7 +1546,7 @@ def _save_attempt(request: Request, paper_label: Any, totals: dict[str, Any], el
 
 
 @app.get("/api/mock")
-def api_mock(section: str = ""):
+def api_mock(section: str = "", count: int | None = None):
     projection = {"_id": 0}
     for field in ANSWER_FIELDS:
         projection[field] = 0
@@ -1513,11 +1556,13 @@ def api_mock(section: str = ""):
         raise HTTPException(status_code=400, detail="Unknown section.")
 
     if single:
+        available = available_section_questions(single["name"], single["question_count"])
+        wanted = clamp_question_count(count, single["question_count"], available)
         docs = list(
             questions_col().aggregate(
                 [
                     {"$match": {"section": single["name"], "status": "active"}},
-                    {"$sample": {"size": single["question_count"]}},
+                    {"$sample": {"size": wanted}},
                     {"$project": projection},
                 ]
             )
@@ -1527,11 +1572,12 @@ def api_mock(section: str = ""):
             "mock": True,
             "exam": "GSSSB CCE Tier-1 — Sectional Mock: " + single["name"],
             "section": single["name"],
+            "questionCount": wanted,
             "languages": ["en", "gu"],
             "totalQuestions": len(docs),
             "activeQuestions": len(docs),
             "ignoredQuestions": 0,
-            "durationSeconds": single["duration_minutes"] * 60,
+            "durationSeconds": section_duration_minutes(wanted) * 60,
             "sections": [
                 {
                     "name": single["name"],

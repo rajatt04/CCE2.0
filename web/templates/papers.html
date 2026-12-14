@@ -144,7 +144,7 @@
       <p>Practise one part of the Tier-1 syllabus at a time. Every sectional test uses a realistic timer based on its question count, with the same <strong>+1 / −0.25</strong> marking as the full exam.</p>
       <div class="mock-stats" aria-label="Sectional mock facts">
         <div class="mock-stat"><strong>5</strong><span>Sections</span></div>
-        <div class="mock-stat"><strong>15–50 min</strong><span>Timed</span></div>
+        <div class="mock-stat"><strong>0.8 min</strong><span>per question</span></div>
         <div class="mock-stat"><strong>+1 / −0.25</strong><span>Marking</span></div>
       </div>
     </div>
@@ -154,12 +154,12 @@
     <div class="section-head">
       <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">tune</span> Pick your section</span>
       <h2>Where do you want to practise?</h2>
-      <p>Fresh random questions every time. Sectional results are ranked in a <a href="/ranking?view=sectional">separate leaderboard</a>, never mixed with 150-mark full mocks.</p>
+      <p>Choose a section, then set how many questions you want. Time is calculated at the official CCE pace — 150 marks in 120 minutes. Sectional results go to a <a href="/ranking?view=sectional">separate leaderboard</a>.</p>
     </div>
 
     <div class="sectional-grid">
       {% for spec in sectional_blueprint %}
-      <a class="card sectional-card" href="/mock?section={{ spec.name | urlencode }}">
+      <button type="button" class="card sectional-card" data-section="{{ spec.name }}" data-default="{{ spec.question_count }}" data-max="{{ spec.available }}">
         <span class="sectional-icon" aria-hidden="true"><span class="material-symbols-rounded">{{ spec.icon }}</span></span>
         <div class="sectional-card-body">
           <h3>{{ spec.name }}</h3>
@@ -171,11 +171,46 @@
           </div>
         </div>
         <span class="material-symbols-rounded sectional-arrow" aria-hidden="true">arrow_forward</span>
-      </a>
+      </button>
       {% endfor %}
     </div>
   </section>
 </div>
 
-<script src="/static/js/papers_mode.js?v=1" defer></script>
+<dialog class="section-setup-dialog" id="section-setup-dialog" aria-labelledby="section-setup-title">
+  <div class="section-setup-body">
+    <div class="section-setup-head">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">tune</span> Sectional Mock</span>
+      <button type="button" class="icon-button" id="section-setup-close" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+    </div>
+    <h2 id="section-setup-title">How many questions?</h2>
+    <p class="section-setup-note" id="section-setup-section">—</p>
+    <p class="section-setup-note">Time is calculated automatically at the official CCE pace: <strong>150 marks = 120 minutes</strong>.</p>
+
+    <div class="section-count-field">
+      <label for="section-question-count">Number of questions</label>
+      <input type="number" id="section-question-count" min="1" max="60" value="15" inputmode="numeric">
+    </div>
+
+    <div class="section-count-presets" id="section-count-presets" aria-label="Quick question counts">
+      <button type="button" data-count="10">10</button>
+      <button type="button" data-count="15">15</button>
+      <button type="button" data-count="20">20</button>
+      <button type="button" data-count="30">30</button>
+      <button type="button" data-count="45">45</button>
+      <button type="button" data-count="60">60</button>
+      <button type="button" data-count="90">90</button>
+      <button type="button" data-count="120">120</button>
+    </div>
+
+    <p class="section-time-preview" id="section-time-preview">15 questions → 12 minutes</p>
+
+    <div class="section-setup-actions">
+      <button type="button" class="btn text" id="section-setup-cancel">Cancel</button>
+      <button type="button" class="btn filled" id="section-setup-start"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start test</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/static/js/papers_mode.js?v=2" defer></script>
 {% endblock %}
