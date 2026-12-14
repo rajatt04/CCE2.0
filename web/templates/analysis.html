@@ -12,7 +12,7 @@
 
   <div class="kpi-grid">
     <article class="card kpi-card">
-      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">assignment_done</span></span>
+      <span class="kpi-icon"><svg class="kpi-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span>
       <span class="kpi-label">Total Mocks</span>
       <strong class="kpi-value">{{ total_mocks }}</strong>
       <small class="kpi-sub">All saved attempts</small>
@@ -27,7 +27,7 @@
       <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span></span>
       <span class="kpi-label">Best Score</span>
       <strong class="kpi-value">{{ best_score }}</strong>
-      <small class="kpi-sub">Your highest mark</small>
+      <small class="kpi-sub">Full Mock (out of 150)</small>
     </article>
     <article class="card kpi-card {% if accuracy_shift > 0 %}is-up{% elif accuracy_shift < 0 %}is-down{% endif %}">
       <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></span>
@@ -59,14 +59,14 @@
     <div class="chart-head">
       <div>
         <h2>Subject-wise Breakdown</h2>
-        <p>Average accuracy and pace (seconds per question) across all your attempts.</p>
+        <p>Average accuracy and pace (seconds per question) across all your attempts. Target: 48 sec/q.</p>
       </div>
     </div>
     <div class="subject-bars">
       {% for s in subjects %}
       <div class="subject-row">
         <span class="subject-name">{{ s.name }}</span>
-        <div class="subject-meter"><span style="--value: {{ s.accuracy }}%"></span></div>
+        <div class="subject-meter"><span style="--value: {{ s.accuracy }}%" class="{% if s.accuracy >= 75 %}is-75{% elif s.accuracy >= 50 %}is-50-74{% endif %}"></span></div>
         <strong class="subject-accuracy">{{ s.accuracy }}%</strong>
         <span class="subject-pace">{{ s.pace }} sec/q</span>
       </div>
@@ -83,5 +83,5 @@
 
 {% block scripts %}
 <script id="timeline-data" type="application/json">{{ timeline | tojson }}</script>
-<script src="/static/js/analysis.js?v=1" defer></script>
+<script src="/static/js/analysis.js?v=3" defer></script>
 {% endblock %}

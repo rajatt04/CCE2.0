@@ -17,10 +17,28 @@
   }
 
   var NS = "http://www.w3.org/2000/svg";
-  var W = 900;
-  var H = 320;
-  var PAD = { l: 46, r: 26, t: 26, b: 54 };
   var type = "full";
+
+  function chartIsMobile() {
+    try {
+      return window.matchMedia("(max-width: 640px)").matches;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function chartSize(mobile) {
+    return {
+      w: mobile ? 640 : 900,
+      h: mobile ? 300 : 320,
+      pad: {
+        l: mobile ? 42 : 46,
+        r: mobile ? 46 : 64,
+        t: 24,
+        b: mobile ? 48 : 54
+      }
+    };
+  }
 
   function node(name, attrs, text) {
     var element = document.createElementNS(NS, name);
@@ -34,6 +52,11 @@
   function val(value) {
     var number = Number(value);
     return isFinite(number) ? number : 0;
+  }
+
+  function shortDateLabel(label) {
+    var comma = String(label || "").indexOf(", ");
+    return comma > 0 ? String(label).slice(0, comma) : String(label || "#?");
   }
 
   function scorePercent(row) {
@@ -86,6 +109,14 @@
   }
 
   function render() {
+    var mobile = chartIsMobile();
+    var size = chartSize(mobile);
+    var W = size.w;
+    var H = size.h;
+    var PAD = size.pad;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.classList.toggle("is-mobile", mobile);
+
     var rows = all.filter(function (row) {
       return row.type === type;
     });
@@ -157,9 +188,21 @@
     var stride = Math.max(1, Math.ceil(count / 6));
     rows.forEach(function (row, index) {
       if (index % stride !== 0 && index !== count - 1) return;
+      var fullLabel = row.label || ("#" + (index + 1));
+      var label = mobile ? shortDateLabel(fullLabel) : fullLabel;
+      var anchor = "middle";
+      var labelX = xAt(index);
+      if (index === 0) {
+        anchor = "start";
+        labelX = PAD.l + 2;
+      } else if (index === count - 1) {
+        anchor = "end";
+        labelX = W - PAD.r - 2;
+      }
       svg.appendChild(node("text", {
-        x: xAt(index), y: H - 26, "text-anchor": "middle", class: "chart-x-label"
-      }, row.label || ("#" + (index + 1))));
+        x: labelX, y: H - 26, "text-anchor": anchor,
+        class: "chart-x-label" + (mobile ? " is-mobile" : "")
+      }, label));
     });
 
     rows.forEach(function (row, index) {
@@ -196,6 +239,16 @@
     tip.hidden = true;
     setToggle(button.getAttribute("data-type") || "full");
     render();
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      resizeTimer = null;
+      tip.hidden = true;
+      render();
+    }, 120);
   });
 
   var hasFull = all.some(function (row) { return row.type === "full"; });

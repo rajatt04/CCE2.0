@@ -5413,11 +5413,13 @@ button.sectional-card {
 
 :root {
   --cce-up: #0f7a4a;
+  --cce-amber: #b7791f;
   --cce-down: #b3261e;
 }
 
 [data-theme="dark"] {
   --cce-up: #6ddba1;
+  --cce-amber: #e9c46a;
   --cce-down: #ffb4ab;
 }
 
@@ -6028,10 +6030,19 @@ button.sectional-card {
   border-radius: 12px;
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
+  overflow: hidden;
 }
 
 .kpi-icon .material-symbols-rounded {
   font-size: 21px;
+  line-height: 1;
+}
+
+.kpi-icon .kpi-svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
 }
 
 .kpi-label {
@@ -6080,6 +6091,7 @@ button.sectional-card {
 .chart-wrap {
   position: relative;
   margin-top: 18px;
+  padding-right: 28px;
 }
 
 #timeline-chart {
@@ -6103,6 +6115,10 @@ button.sectional-card {
 
 .chart-x-label {
   font-size: 10px;
+}
+
+.chart-x-label.is-mobile {
+  font-size: 15px;
 }
 
 .chart-area {
@@ -6258,7 +6274,15 @@ button.sectional-card {
 }
 
 .subject-meter > span {
-  background: linear-gradient(90deg, var(--cce-up), var(--md-sys-color-primary));
+  background: var(--cce-down);
+}
+
+.subject-meter > span.is-50-74 {
+  background: var(--cce-amber);
+}
+
+.subject-meter > span.is-75 {
+  background: var(--cce-up);
 }
 
 .subject-accuracy {
@@ -6360,6 +6384,10 @@ button.sectional-card {
     flex-direction: column;
   }
 
+  .chart-wrap {
+    padding-right: 10px;
+  }
+
   .subject-row {
     grid-template-columns: 1fr 58px 70px;
     gap: 8px;
@@ -6368,5 +6396,13 @@ button.sectional-card {
   .subject-meter {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .subject-cta {
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
   }
 }
