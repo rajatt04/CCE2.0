@@ -6082,6 +6082,7 @@ button.sectional-card {
 .chart-head p {
   margin: 6px 0 0;
   font-size: 13px;
+  line-height: 1.6;
   color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -6260,6 +6261,7 @@ button.sectional-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  margin-top: 20px;
 }
 
 .subject-row {
