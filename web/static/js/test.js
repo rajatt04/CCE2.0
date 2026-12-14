@@ -4,10 +4,19 @@
 
   var body = document.body;
   var isMock = body.dataset.mock === "1";
+  var sectionName = body.dataset.section || "";
+  var isSectional = isMock && !!sectionName;
   var paperNumber = Number(body.dataset.paper || 0);
   if (!isMock && !paperNumber) return;
-  var paperLabel = isMock ? "Random Mock" : "Paper " + paperNumber;
-  var apiBase = isMock ? "/api/mock" : "/api/papers/" + paperNumber;
+  var paperLabel = isSectional
+    ? sectionName + " Sectional Mock"
+    : (isMock ? "Full Mock" : "Paper " + paperNumber);
+  var apiBase = isSectional
+    ? "/api/mock?section=" + encodeURIComponent(sectionName)
+    : (isMock ? "/api/mock" : "/api/papers/" + paperNumber);
+  var submitBase = isSectional
+    ? "/api/mock/submit?section=" + encodeURIComponent(sectionName)
+    : (isMock ? "/api/mock/submit" : apiBase + "/submit");
 
   var el = {
     loading: document.getElementById("loading-state"),
@@ -525,7 +534,7 @@
       question_ids: state.questions.map(function (q) { return q.question_id; })
     };
 
-    fetch(apiBase + "/submit", {
+    fetch(submitBase, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload)

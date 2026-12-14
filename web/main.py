@@ -535,6 +535,7 @@ def papers_page(request: Request):
             "recent_attempts": recent_attempts,
             "best_score": best_score,
             "attempts_count": attempts_count,
+            "sectional_blueprint": SECTIONAL_BLUEPRINT,
         },
     )
 
@@ -558,18 +559,34 @@ def test_page(request: Request, number: int):
 
 
 @app.get("/mock", response_class=HTMLResponse)
-def mock_test_page(request: Request):
-    if not get_current_user(request):
+def mock_test_page(request: Request, section: str = ""):
+    current = get_current_user(request)
+    if not current:
         return RedirectResponse("/login", status_code=302)
+    spec = get_sectional_spec(section) if section else None
+    if section and spec is None:
+        return RedirectResponse("/papers?mode=sectional", status_code=302)
+    paper = (
+        {
+            "paper": "Sectional Mock",
+            "total_questions": spec["question_count"],
+            "total_marks": spec["marks"],
+            "section": spec["name"],
+        }
+        if spec
+        else {"paper": "Random Mock", "total_questions": 150, "total_marks": 150}
+    )
     return templates.TemplateResponse(
         request=request,
         name="test.html",
         context={
-            "paper": {"paper": "Random Mock", "total_questions": 150, "total_marks": 150},
-            "duration_seconds": DURATION_SECONDS,
+            "paper": paper,
+            "duration_seconds": spec["duration_minutes"] * 60 if spec else DURATION_SECONDS,
             "active_page": "papers",
-            "current_user": get_current_user(request),
+            "current_user": current,
             "is_mock": True,
+            "is_sectional": bool(spec),
+            "section_name": spec["name"] if spec else "",
         },
     )
 
@@ -1077,6 +1094,9 @@ def ranking_page(request: Request):
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
+    view = request.query_params.get("view", "full")
+    if view not in ("full", "sectional"):
+        view = "full"
     try:
         attempts = list(
             attempts_col()
@@ -1086,6 +1106,10 @@ def ranking_page(request: Request):
         )
     except Exception:
         attempts = []
+    # Sectional scores (15/30/60 marks) must never mix with 150-mark full mocks.
+    attempts = [
+        a for a in attempts if is_sectional_attempt(a) == (view == "sectional")
+    ]
     # Join profile pictures from users so the ranking shows each student's photo.
     image_by_email: dict[str, str] = {}
     if attempts:
@@ -1125,6 +1149,7 @@ def ranking_page(request: Request):
             "current_user": current,
             "attempts": attempts,
             "your_best": your_best,
+            "view": view,
         },
     )
 
@@ -1329,6 +1354,59 @@ MOCK_BLUEPRINT = [
     {"name": "Reasoning", "marks": 60, "question_count": 60},
 ]
 
+# Sectional mocks run at a realistic exam pace instead of inheriting the flat
+# 2-hour full-mock timer: 15 Q -> 15 min, 30 Q -> 30 min, 60 Q -> 50 min.
+SECTIONAL_BLUEPRINT = [
+    {
+        "name": "English",
+        "marks": 15,
+        "question_count": 15,
+        "duration_minutes": 15,
+        "icon": "translate",
+        "description": "Language skills, grammar and comprehension.",
+    },
+    {
+        "name": "Gujarati",
+        "marks": 15,
+        "question_count": 15,
+        "duration_minutes": 15,
+        "icon": "language",
+        "description": "ગુજરાતી ભાષા કૌશલ્ય, વ્યાકરણ અને સમજણ.",
+    },
+    {
+        "name": "General Awareness and Current Affairs",
+        "marks": 30,
+        "question_count": 30,
+        "duration_minutes": 30,
+        "icon": "public",
+        "description": "Static GK, current events and Gujarat-specific facts.",
+    },
+    {
+        "name": "Quantitative Aptitude",
+        "marks": 30,
+        "question_count": 30,
+        "duration_minutes": 30,
+        "icon": "calculate",
+        "description": "Numbers, arithmetic and maths shortcuts.",
+    },
+    {
+        "name": "Reasoning",
+        "marks": 60,
+        "question_count": 60,
+        "duration_minutes": 50,
+        "icon": "psychology",
+        "description": "Logic, puzzles and analytical thinking.",
+    },
+]
+
+
+def get_sectional_spec(section: str):
+    return next((s for s in SECTIONAL_BLUEPRINT if s["name"] == section), None)
+
+
+def is_sectional_attempt(attempt: dict[str, Any]) -> bool:
+    return str(attempt.get("paper") or "").startswith("Sectional:")
+
 
 class MockSubmitPayload(BaseModel):
     answers: dict[str, int] = Field(default_factory=dict)
@@ -1425,10 +1503,44 @@ def _save_attempt(request: Request, paper_label: Any, totals: dict[str, Any], el
 
 
 @app.get("/api/mock")
-def api_mock():
+def api_mock(section: str = ""):
     projection = {"_id": 0}
     for field in ANSWER_FIELDS:
         projection[field] = 0
+
+    single = get_sectional_spec(section) if section else None
+    if section and single is None:
+        raise HTTPException(status_code=400, detail="Unknown section.")
+
+    if single:
+        docs = list(
+            questions_col().aggregate(
+                [
+                    {"$match": {"section": single["name"], "status": "active"}},
+                    {"$sample": {"size": single["question_count"]}},
+                    {"$project": projection},
+                ]
+            )
+        )
+        return {
+            "paper": "sectional",
+            "mock": True,
+            "exam": "GSSSB CCE Tier-1 — Sectional Mock: " + single["name"],
+            "section": single["name"],
+            "languages": ["en", "gu"],
+            "totalQuestions": len(docs),
+            "activeQuestions": len(docs),
+            "ignoredQuestions": 0,
+            "durationSeconds": single["duration_minutes"] * 60,
+            "sections": [
+                {
+                    "name": single["name"],
+                    "marks": single["marks"],
+                    "question_count": len(docs),
+                    "questions": docs,
+                }
+            ],
+        }
 
     sections = []
     total = 0
@@ -1466,15 +1578,23 @@ def api_mock():
 
 
 @app.post("/api/mock/submit")
-def submit_mock(payload: MockSubmitPayload, request: Request):
+def submit_mock(payload: MockSubmitPayload, request: Request, section: str = ""):
+    spec = get_sectional_spec(section) if section else None
+    if section and spec is None:
+        raise HTTPException(status_code=400, detail="Unknown section.")
     ids = list(dict.fromkeys(payload.question_ids or list(payload.answers.keys())))
     if not ids:
         raise HTTPException(status_code=400, detail="No questions to score.")
     questions = list(questions_col().find({"question_id": {"$in": ids}}))
     review, sections, totals = _score_questions(questions, payload.answers)
-    _save_attempt(request, "Random", totals, payload.elapsed_seconds)
+    _save_attempt(
+        request,
+        "Sectional: " + spec["name"] if spec else "Random",
+        totals,
+        payload.elapsed_seconds,
+    )
     return {
-        "paper": "random",
+        "paper": "sectional" if spec else "random",
         "elapsedSeconds": payload.elapsed_seconds,
         "result": {**totals, "sections": sections},
         "review": review,

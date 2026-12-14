@@ -1,117 +1,181 @@
 {% extends "base.html" %}
-{% block title %}Random Mock Test — CCE 2.0{% endblock %}
-{% block description %}Attempt a fresh random 150-question GSSSB CCE Tier-1 mock, drawn section-wise in exact syllabus weightage.{% endblock %}
+{% block title %}Mock Test — CCE 2.0{% endblock %}
+{% block description %}Choose a full 150-question mock or a focused sectional mock for GSSSB CCE Tier-1.{% endblock %}
 
 {% block content %}
-<section class="mock-hero">
-  <div class="mock-hero-copy">
-    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">casino</span> Random Mock Test</span>
-    <h1>A fresh exam, every attempt</h1>
-    <p>No fixed papers to choose from. Every mock draws <strong>150 random questions</strong> from the 6,000-question bank, section-wise in exact Tier-1 weightage — just like the real exam hall.</p>
-
-    <div class="mock-hero-actions">
-      <a class="btn filled large" href="/mock">
-        <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
-        Start random mock test
-      </a>
-      <a class="btn outlined large" href="#recent-mocks">
-        <span class="material-symbols-rounded" aria-hidden="true">history</span>
-        View past attempts
-      </a>
-    </div>
-    <p class="mock-lang-note"><span class="material-symbols-rounded" aria-hidden="true">translate</span><span>Questions in English and Gujarati — switch anytime during the test with the EN / ગુ toggle.</span></p>
-
-    <div class="mock-stats" aria-label="Mock test facts">
-      <div class="mock-stat"><strong>150</strong><span>Questions</span></div>
-      <div class="mock-stat"><strong>2 hrs</strong><span>Timer</span></div>
-      <div class="mock-stat"><strong>6,000+</strong><span>Question bank</span></div>
-    </div>
-  </div>
-
-  <div class="card blueprint-card mock-blueprint-card" aria-label="Random mock blueprint">
-    <div class="mock-blueprint-head">
-      <h2>Tier-1 Blueprint</h2>
-      <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span> Section-wise</span>
-    </div>
-    <details class="blueprint-details" open>
-      <summary class="blueprint-summary"><span>Section-wise weightage</span><span class="material-symbols-rounded blueprint-summary-icon" aria-hidden="true">expand_more</span></summary>
-      <div class="blueprint-details-body">
-        <div class="weight-row"><span class="weight-name">English</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
-        <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
-        <div class="weight-row"><span class="weight-name">General Awareness &amp; Current Affairs</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
-        <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
-        <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60<small>40%</small></strong><div class="meter"><span style="--value: 40%"></span></div></div>
-        <div class="weight-total"><span>Total</span><strong>150 marks</strong></div>
-        <p class="mock-blueprint-note">Questions are drawn randomly, but the count in every section always stays exactly as per the official blueprint.</p>
-      </div>
-    </details>
-  </div>
+<section class="mock-mode-switch" aria-label="Choose your mock test mode">
+  <button type="button" class="mode-card is-active" data-mode="full" aria-pressed="true">
+    <span class="mode-icon" aria-hidden="true"><span class="material-symbols-rounded">quiz</span></span>
+    <span class="mode-body">
+      <strong>Full Mock</strong>
+      <span>150 Qs · 2 hrs · exact Tier-1 weightage</span>
+    </span>
+    <span class="material-symbols-rounded mode-arrow" aria-hidden="true">arrow_forward</span>
+  </button>
+  <button type="button" class="mode-card" data-mode="sectional" aria-pressed="false">
+    <span class="mode-icon" aria-hidden="true"><span class="material-symbols-rounded">grid_view</span></span>
+    <span class="mode-body">
+      <strong>Sectional Mock <span class="new-tag">NEW</span></strong>
+      <span>15–60 Qs · focused · 15–50 min</span>
+    </span>
+    <span class="material-symbols-rounded mode-arrow" aria-hidden="true">arrow_forward</span>
+  </button>
 </section>
 
-<section class="section mock-hub" id="recent-mocks">
-  <div class="section-head">
-    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">history</span> Your mock hub</span>
-    <h2>Pick up where you left off</h2>
-    <p>Your recent attempts, best score and default language — set up here, then start your next mock.</p>
-  </div>
+<div class="mode-panel" id="mode-full">
+  <section class="mock-hero">
+    <div class="mock-hero-copy">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">casino</span> Full Mock Test</span>
+      <h1>A fresh exam, every attempt</h1>
+      <p>No fixed papers to choose from. Every mock draws <strong>150 random questions</strong> from the 6,000-question bank, section-wise in exact Tier-1 weightage — just like the real exam hall.</p>
 
-  <div class="hub-grid">
-    <article class="card hub-card" aria-label="Recent attempts">
-      <div class="hub-card-head">
-        <h3>Recent attempts</h3>
-        <a class="hub-link" href="/ranking">Full ranking <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      <div class="mock-hero-actions">
+        <a class="btn filled large" href="/mock">
+          <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+          Start full mock test
+        </a>
+        <a class="btn outlined large" href="#recent-mocks">
+          <span class="material-symbols-rounded" aria-hidden="true">history</span>
+          View past attempts
+        </a>
       </div>
-      <div class="attempt-stats">
-        <div class="attempt-stat"><strong>{% if best_score is not none %}{{ best_score }} / 150{% else %}—{% endif %}</strong><span>Best score</span></div>
-        <div class="attempt-stat"><strong>{{ attempts_count }}</strong><span>Mocks submitted</span></div>
-      </div>
-      {% if recent_attempts %}
-      <div class="attempt-list">
-        {% for a in recent_attempts %}
-        <div class="attempt-row">
-          <div>
-            <strong>{% if a.paper == "Random" %}Random Mock{% else %}Paper {{ a.paper }}{% endif %}</strong>
-            <span>{{ a.date_display }} · {{ a.time_display }} · {{ a.duration_display }}</span>
-          </div>
-          <div class="attempt-row-score">
-            <strong>{{ a.score }} / {{ a.total }}</strong>
-            <span>{{ a.accuracy }}% accuracy</span>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <p class="hub-empty">No mocks submitted yet. Finish your first random mock and its score will appear here.</p>
-      {% endif %}
-    </article>
+      <p class="mock-lang-note"><span class="material-symbols-rounded" aria-hidden="true">translate</span><span>Questions in English and Gujarati — switch anytime during the test with the EN / ગુ toggle.</span></p>
 
-    <article class="card hub-card" aria-label="Pre-test setup">
-      <div class="hub-card-head">
-        <h3>Pre-test setup</h3>
-        <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">tune</span> Quick rules</span>
+      <div class="mock-stats" aria-label="Full mock facts">
+        <div class="mock-stat"><strong>150</strong><span>Questions</span></div>
+        <div class="mock-stat"><strong>2 hrs</strong><span>Timer</span></div>
+        <div class="mock-stat"><strong>6,000+</strong><span>Question bank</span></div>
       </div>
-      <span class="setup-label" id="lang-setup-label">Default question language</span>
-      <div class="segmented lang-segmented" role="group" aria-labelledby="lang-setup-label">
-        <button type="button" data-set-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-set-lang="gu" aria-pressed="false">ગુજરાતી</button>
-      </div>
-      <p class="setup-note">This becomes the starting language in every mock test. You can still switch anytime during the test.</p>
-      <ul class="check-list hub-rules">
-        <li><span class="material-symbols-rounded" aria-hidden="true">timer</span> 150 questions · 120 minutes</li>
-        <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> +1 for a correct answer, −0.25 for a wrong one — official Tier-1 marking</li>
-        <li><span class="material-symbols-rounded" aria-hidden="true">done_all</span> The test auto-submits when the timer reaches zero</li>
-      </ul>
-    </article>
-  </div>
-
-  <section class="cta-band mock-cta">
-    <div>
-      <h2>Your next mock is one click away.</h2>
-      <p>150 questions · 2 hours · section-wise in exact Tier-1 weightage.</p>
     </div>
-    <div class="cta-actions">
-      <a class="btn filled large" href="/mock"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start random mock test</a>
+
+    <div class="card blueprint-card mock-blueprint-card" aria-label="Random mock blueprint">
+      <div class="mock-blueprint-head">
+        <h2>Tier-1 Blueprint</h2>
+        <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span> Section-wise</span>
+      </div>
+      <details class="blueprint-details" open>
+        <summary class="blueprint-summary"><span>Section-wise weightage</span><span class="material-symbols-rounded blueprint-summary-icon" aria-hidden="true">expand_more</span></summary>
+        <div class="blueprint-details-body">
+          <div class="weight-row"><span class="weight-name">English</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
+          <div class="weight-row"><span class="weight-name">Gujarati</span><strong>15<small>10%</small></strong><div class="meter"><span style="--value: 10%"></span></div></div>
+          <div class="weight-row"><span class="weight-name">General Awareness &amp; Current Affairs</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
+          <div class="weight-row"><span class="weight-name">Quantitative Aptitude</span><strong>30<small>20%</small></strong><div class="meter"><span style="--value: 20%"></span></div></div>
+          <div class="weight-row"><span class="weight-name">Reasoning</span><strong>60<small>40%</small></strong><div class="meter"><span style="--value: 40%"></span></div></div>
+          <div class="weight-total"><span>Total</span><strong>150 marks</strong></div>
+          <p class="mock-blueprint-note">Questions are drawn randomly, but the count in every section always stays exactly as per the official blueprint.</p>
+        </div>
+      </details>
     </div>
   </section>
-</section>
+
+  <section class="section mock-hub" id="recent-mocks">
+    <div class="section-head">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">history</span> Your mock hub</span>
+      <h2>Pick up where you left off</h2>
+      <p>Your recent attempts, best score and default language — set up here, then start your next mock.</p>
+    </div>
+
+    <div class="hub-grid">
+      <article class="card hub-card" aria-label="Recent attempts">
+        <div class="hub-card-head">
+          <h3>Recent attempts</h3>
+          <a class="hub-link" href="/ranking?view=full">Full ranking <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <div class="attempt-stats">
+          <div class="attempt-stat"><strong>{% if best_score is not none %}{{ best_score }} / 150{% else %}—{% endif %}</strong><span>Best score</span></div>
+          <div class="attempt-stat"><strong>{{ attempts_count }}</strong><span>Mocks submitted</span></div>
+        </div>
+        {% if recent_attempts %}
+        <div class="attempt-list">
+          {% for a in recent_attempts %}
+          <div class="attempt-row">
+            <div>
+              <strong>{% if a.paper == "Random" %}Full Mock{% elif a.paper.startswith("Sectional:") %}{{ a.paper }}{% else %}Paper {{ a.paper }}{% endif %}</strong>
+              <span>{{ a.date_display }} · {{ a.time_display }} · {{ a.duration_display }}</span>
+            </div>
+            <div class="attempt-row-score">
+              <strong>{{ a.score }} / {{ a.total }}</strong>
+              <span>{{ a.accuracy }}% accuracy</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="hub-empty">No mocks submitted yet. Finish your first mock and its score will appear here.</p>
+        {% endif %}
+      </article>
+
+      <article class="card hub-card" aria-label="Pre-test setup">
+        <div class="hub-card-head">
+          <h3>Pre-test setup</h3>
+          <span class="chip tonal"><span class="material-symbols-rounded" aria-hidden="true">tune</span> Quick rules</span>
+        </div>
+        <span class="setup-label" id="lang-setup-label">Default question language</span>
+        <div class="segmented lang-segmented" role="group" aria-labelledby="lang-setup-label">
+          <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-set-lang="gu" aria-pressed="false">ગુજરાતી</button>
+        </div>
+        <p class="setup-note">This becomes the starting language in every mock test. You can still switch anytime during the test.</p>
+        <ul class="check-list hub-rules">
+          <li><span class="material-symbols-rounded" aria-hidden="true">timer</span> 150 questions · 120 minutes</li>
+          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> +1 for a correct answer, −0.25 for a wrong one — official Tier-1 marking</li>
+          <li><span class="material-symbols-rounded" aria-hidden="true">done_all</span> The test auto-submits when the timer reaches zero</li>
+        </ul>
+      </article>
+    </div>
+
+    <section class="cta-band mock-cta">
+      <div>
+        <h2>Your next mock is one click away.</h2>
+        <p>150 questions · 2 hours · section-wise in exact Tier-1 weightage.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn filled large" href="/mock"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start full mock test</a>
+      </div>
+    </section>
+  </section>
+</div>
+
+<div class="mode-panel" id="mode-sectional" hidden>
+  <section class="sectional-hero">
+    <div class="sectional-hero-copy">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Sectional Mock <span class="new-tag">NEW</span></span>
+      <h1>One section. Full focus.</h1>
+      <p>Practise one part of the Tier-1 syllabus at a time. Every sectional test uses a realistic timer based on its question count, with the same <strong>+1 / −0.25</strong> marking as the full exam.</p>
+      <div class="mock-stats" aria-label="Sectional mock facts">
+        <div class="mock-stat"><strong>5</strong><span>Sections</span></div>
+        <div class="mock-stat"><strong>15–50 min</strong><span>Timed</span></div>
+        <div class="mock-stat"><strong>+1 / −0.25</strong><span>Marking</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Choose a section">
+    <div class="section-head">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">tune</span> Pick your section</span>
+      <h2>Where do you want to practise?</h2>
+      <p>Fresh random questions every time. Sectional results are ranked in a <a href="/ranking?view=sectional">separate leaderboard</a>, never mixed with 150-mark full mocks.</p>
+    </div>
+
+    <div class="sectional-grid">
+      {% for spec in sectional_blueprint %}
+      <a class="card sectional-card" href="/mock?section={{ spec.name | urlencode }}">
+        <span class="sectional-icon" aria-hidden="true"><span class="material-symbols-rounded">{{ spec.icon }}</span></span>
+        <div class="sectional-card-body">
+          <h3>{{ spec.name }}</h3>
+          <p>{{ spec.description }}</p>
+          <div class="sectional-meta">
+            <span>{{ spec.question_count }} questions</span>
+            <span>{{ spec.marks }} marks</span>
+            <span>{{ spec.duration_minutes }} min</span>
+          </div>
+        </div>
+        <span class="material-symbols-rounded sectional-arrow" aria-hidden="true">arrow_forward</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<script src="/static/js/papers_mode.js?v=1" defer></script>
 {% endblock %}
