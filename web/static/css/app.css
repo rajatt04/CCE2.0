@@ -5059,22 +5059,28 @@ body {
   margin: 0 auto;
 }
 
-.sectional-hero .eyebrow {
-  justify-content: center;
-}
-
 .sectional-hero h1 {
-  margin: 12px 0 10px;
+  margin: 0 0 10px;
   font-family: var(--font-heading);
   font-size: clamp(36px, 7vw, 52px);
   line-height: 1.1;
 }
 
 .sectional-hero p {
-  margin: 0;
+  max-width: 576px;
+  margin: 0 auto;
   font-size: 16px;
   line-height: 1.7;
   color: var(--md-sys-color-on-surface-variant);
+}
+
+.sectional-hero .mock-stats {
+  max-width: 640px;
+  margin: 26px auto 0;
+  padding: 16px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .sectional-grid {
@@ -5218,11 +5224,17 @@ body {
   }
 
   .sectional-hero {
-    padding: 30px 16px 10px;
+    padding: 28px 16px 10px;
   }
 
   .sectional-hero p {
     font-size: 14.5px;
+  }
+
+  .sectional-hero .mock-stats {
+    margin-top: 20px;
+    padding: 14px 8px;
+    gap: 8px;
   }
 
   .sectional-grid {
@@ -5257,7 +5269,7 @@ button.sectional-card {
 }
 
 .section-setup-dialog {
-  width: min(520px, calc(100vw - 32px));
+  width: min(480px, calc(100vw - 24px));
   max-height: calc(100vh - 32px);
   padding: 0;
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -5273,7 +5285,7 @@ button.sectional-card {
 }
 
 .section-setup-body {
-  padding: 26px;
+  padding: 24px;
 }
 
 .section-setup-head {
@@ -5377,7 +5389,7 @@ button.sectional-card {
 
 @media (max-width: 480px) {
   .section-setup-body {
-    padding: 20px;
+    padding: 18px;
   }
 
   .section-setup-body h2 {
