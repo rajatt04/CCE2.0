@@ -93,8 +93,8 @@
     var top = dotBox.top - wrapBox.top;
     var tipWidth = tip.offsetWidth || 200;
     var tipHeight = tip.offsetHeight || 110;
-    if (left + tipWidth + 12 > wrapBox.width) left = left - tipWidth - 14;
-    if (left < 0) left = 0;
+    if (left + tipWidth + 8 > wrapBox.width) left = wrapBox.width - tipWidth - 8;
+    if (left < 8) left = 8;
     tip.style.left = left + "px";
     tip.style.top = Math.max(0, top - tipHeight - 14) + "px";
   }

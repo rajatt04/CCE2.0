@@ -6392,6 +6392,18 @@ button.sectional-card {
     padding-right: 10px;
   }
 
+  .chart-tooltip {
+    min-width: 0;
+    max-width: 168px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    font-size: 11.5px;
+  }
+
+  .chart-tooltip strong {
+    font-size: 12.5px;
+  }
+
   .kpi-grid {
     margin-top: 20px;
   }
