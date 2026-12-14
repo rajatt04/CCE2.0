@@ -32,6 +32,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
+from bson import ObjectId
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
 from pymongo.collection import Collection
@@ -1106,9 +1107,6 @@ def ranking_page(request: Request):
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
-    view = request.query_params.get("view", "full")
-    if view not in ("full", "sectional"):
-        view = "full"
     try:
         attempts = list(
             attempts_col()
@@ -1118,10 +1116,8 @@ def ranking_page(request: Request):
         )
     except Exception:
         attempts = []
-    # Sectional scores (15/30/60 marks) must never mix with 150-mark full mocks.
-    attempts = [
-        a for a in attempts if is_sectional_attempt(a) == (view == "sectional")
-    ]
+    # Public ranking is exclusively for 150-mark full mock attempts.
+    attempts = [a for a in attempts if not is_sectional_attempt(a)]
     # Join profile pictures from users so the ranking shows each student's photo.
     image_by_email: dict[str, str] = {}
     if attempts:
@@ -1161,7 +1157,219 @@ def ranking_page(request: Request):
             "current_user": current,
             "attempts": attempts,
             "your_best": your_best,
-            "view": view,
+        },
+    )
+
+
+@app.get("/results", response_class=HTMLResponse)
+def results_page(request: Request):
+    """Personal hub: every saved Full Mock and Sectional Mock attempt."""
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    filter_by = request.query_params.get("filter", "all")
+    if filter_by not in ("all", "full", "sectional"):
+        filter_by = "all"
+    try:
+        docs = list(
+            attempts_col()
+            .find({"email": current["email"]})
+            .sort("submitted_at", -1)
+            .limit(200)
+        )
+    except Exception:
+        docs = []
+    counts = {
+        "all": len(docs),
+        "full": sum(1 for a in docs if not is_sectional_attempt(a)),
+        "sectional": sum(1 for a in docs if is_sectional_attempt(a)),
+    }
+    if filter_by == "full":
+        docs = [a for a in docs if not is_sectional_attempt(a)]
+    elif filter_by == "sectional":
+        docs = [a for a in docs if is_sectional_attempt(a)]
+    for attempt in docs:
+        prepare_attempt_display(attempt)
+        attempt["has_details"] = bool(attempt.get("details"))
+    return templates.TemplateResponse(
+        request=request,
+        name="results.html",
+        context={
+            "active_page": "results",
+            "current_user": current,
+            "attempts": docs,
+            "filter": filter_by,
+            "counts": counts,
+        },
+    )
+
+
+@app.get("/results/{attempt_id}", response_class=HTMLResponse)
+def result_detail_page(request: Request, attempt_id: str):
+    """Full score breakdown plus question-by-answer review for one attempt."""
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    try:
+        oid = ObjectId(attempt_id)
+    except Exception:
+        raise HTTPException(status_code=404, detail="Result not found.")
+    attempt = attempts_col().find_one({"_id": oid, "email": current["email"]})
+    if not attempt:
+        raise HTTPException(status_code=404, detail="Result not found.")
+    prepare_attempt_display(attempt)
+
+    details = list(attempt.get("details") or [])
+    for item in details:
+        chosen = item.get("chosen")
+        correct = item.get("answer_index")
+        if not item.get("scored") or not isinstance(correct, int):
+            item["status"] = "skipped"
+        elif chosen is None:
+            item["status"] = "skipped"
+        elif chosen == correct:
+            item["status"] = "correct"
+        else:
+            item["status"] = "wrong"
+        item["prompt"] = item.get("question") or item.get("question_gu") or ""
+        item["answer_options"] = item.get("options") or item.get("options_gu") or []
+        item["answer_images"] = item.get("option_images") or item.get("option_images_gu") or []
+
+    section_rows = []
+    for section in attempt.get("sections") or []:
+        section_rows.append(
+            {
+                "name": section.get("name") or "Other",
+                "score": section.get("score", 0),
+                "correct": section.get("correct", 0),
+                "wrong": section.get("wrong", 0),
+                "unattempted": section.get("unattempted", 0),
+                "total": section.get("total", 0),
+            }
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="result_detail.html",
+        context={
+            "active_page": "results",
+            "current_user": current,
+            "attempt": attempt,
+            "details": details,
+            "section_rows": section_rows,
+        },
+    )
+
+
+@app.get("/analysis", response_class=HTMLResponse)
+def analysis_page(request: Request):
+    """Personal analytics: KPIs, accuracy/score timeline and subject breakdown."""
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    try:
+        docs = list(
+            attempts_col()
+            .find({"email": current["email"]})
+            .sort("submitted_at", 1)
+            .limit(200)
+        )
+    except Exception:
+        docs = []
+    for attempt in docs:
+        prepare_attempt_display(attempt)
+
+    def as_float(value: Any) -> float:
+        try:
+            return float(value or 0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    total = len(docs)
+    accuracies = [as_float(a.get("accuracy")) for a in docs]
+    avg_accuracy = round(sum(accuracies) / total, 1) if total else 0.0
+    best_score = max((as_float(a.get("score")) for a in docs), default=0.0)
+    accuracy_shift = round(accuracies[-1] - accuracies[-2], 1) if total > 1 else 0.0
+
+    timeline = [
+        {
+            "id": a["question_id"],
+            "label": a["submitted_display"],
+            "title": a["title"],
+            "accuracy": as_float(a.get("accuracy")),
+            "score": as_float(a.get("score")),
+            "total": int(a.get("total") or 0),
+            "type": "sectional" if a["is_sectional"] else "full",
+        }
+        for a in docs
+    ]
+
+    subject_names = [spec["name"] for spec in SECTIONAL_BLUEPRINT]
+    subjects = []
+    for name in subject_names:
+        correct = attempted = question_total = 0
+        pace_total = 0.0
+        for attempt in docs:
+            questions_in_attempt = max(1, int(attempt.get("total") or 1))
+            per_question = as_float(attempt.get("elapsed_seconds")) / questions_in_attempt
+            details = attempt.get("details") or []
+            if details:
+                relevant = [
+                    d for d in details
+                    if (d.get("section") or "Other") == name and d.get("scored")
+                ]
+                if not relevant:
+                    continue
+                question_total += len(relevant)
+                pace_total += per_question * len(relevant)
+                for item in relevant:
+                    chosen = item.get("chosen")
+                    if chosen is None:
+                        continue
+                    attempted += 1
+                    if chosen == item.get("answer_index"):
+                        correct += 1
+            else:
+                entry = next(
+                    (s for s in (attempt.get("sections") or []) if s.get("name") == name),
+                    None,
+                )
+                if not entry:
+                    continue
+                question_total += int(entry.get("total") or 0)
+                pace_total += per_question * int(entry.get("total") or 0)
+                attempted += int(entry.get("correct") or 0) + int(entry.get("wrong") or 0)
+                correct += int(entry.get("correct") or 0)
+        accuracy = round(correct * 100 / attempted, 1) if attempted else 0.0
+        pace = round(pace_total / question_total, 1) if question_total else 0.0
+        subjects.append(
+            {
+                "name": name,
+                "accuracy": accuracy,
+                "pace": pace,
+                "attempted": attempted,
+                "practise_url": "/papers?mode=sectional&section=" + quote_plus(name),
+            }
+        )
+    weakest = min(
+        (s for s in subjects if s["accuracy"] > 0),
+        key=lambda s: s["accuracy"],
+        default=None,
+    )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="analysis.html",
+        context={
+            "active_page": "analysis",
+            "current_user": current,
+            "total_mocks": total,
+            "avg_accuracy": avg_accuracy,
+            "best_score": best_score,
+            "accuracy_shift": accuracy_shift,
+            "timeline": timeline,
+            "subjects": subjects,
+            "weakest": weakest,
         },
     )
 
@@ -1324,27 +1532,15 @@ def submit_paper(number: int, payload: SubmitPayload, request: Request):
     accuracy = round(totals["correct"] * 100 / totals["attempted"], 1) if totals["attempted"] else 0.0
     totals["accuracy"] = accuracy
 
-    # Save the attempt for the ranking page (never block the result on failure).
-    current = get_current_user(request)
-    if current:
-        try:
-            attempts_col().insert_one(
-                {
-                    "email": current["email"],
-                    "name": current["name"],
-                    "paper": number,
-                    "score": totals["score"],
-                    "total": totals["total"],
-                    "correct": totals["correct"],
-                    "wrong": totals["wrong"],
-                    "unattempted": totals["unattempted"],
-                    "accuracy": totals["accuracy"],
-                    "elapsed_seconds": payload.elapsed_seconds,
-                    "submitted_at": datetime.now(timezone.utc),
-                }
-            )
-        except Exception:
-            pass
+    # Save the attempt with full Q&A for later review (never block the result).
+    _save_attempt(
+        request,
+        number,
+        totals,
+        payload.elapsed_seconds,
+        details=build_attempt_details(questions, review, payload.marked),
+        sections=sections,
+    )
 
     return {
         "paper": number,
@@ -1451,6 +1647,31 @@ def is_sectional_attempt(attempt: dict[str, Any]) -> bool:
     return str(attempt.get("paper") or "").startswith("Sectional:")
 
 
+def attempt_title(paper: Any) -> str:
+    value = str(paper or "")
+    if value == "Random":
+        return "Full Mock"
+    if value.startswith("Sectional:"):
+        return value
+    return f"Paper {value}"
+
+
+def prepare_attempt_display(attempt: dict[str, Any]) -> None:
+    attempt["title"] = attempt_title(attempt.get("paper"))
+    attempt["is_sectional"] = is_sectional_attempt(attempt)
+    attempt["date_display"], attempt["time_display"] = format_date_and_time(
+        attempt.get("submitted_at")
+    )
+    short_date = attempt["date_display"].rsplit(" ", 1)[0]
+    if len(short_date) > 1 and short_date[0] == "0" and short_date[1].isdigit():
+        short_date = short_date[1:]
+    attempt["submitted_display"] = (
+        f"{short_date}, {attempt['time_display'].removesuffix(' IST')}"
+    )
+    attempt["duration_display"] = format_duration(attempt.get("elapsed_seconds"))
+    attempt["question_id"] = str(attempt.get("_id") or "")
+
+
 class MockSubmitPayload(BaseModel):
     answers: dict[str, int] = Field(default_factory=dict)
     marked: list[str] = Field(default_factory=list)
@@ -1521,26 +1742,73 @@ def _score_questions(questions: list[dict[str, Any]], answers: dict[str, int]):
     return review, sections, totals
 
 
-def _save_attempt(request: Request, paper_label: Any, totals: dict[str, Any], elapsed_seconds: Any) -> None:
+def build_attempt_details(
+    questions: list[dict[str, Any]],
+    review: dict[str, dict[str, Any]],
+    marked: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Compact per-question snapshot so a finished mock can be reviewed later."""
+    marked_set = set(marked or [])
+    details: list[dict[str, Any]] = []
+    for question in questions:
+        qid = question["question_id"]
+        result = review.get(qid, {})
+        details.append(
+            {
+                "question_id": qid,
+                "number": question.get("number"),
+                "section": question.get("section") or "Other",
+                "question": question.get("question") or "",
+                "question_gu": question.get("question_gu"),
+                "question_images": question.get("question_images") or [],
+                "question_images_gu": question.get("question_images_gu") or [],
+                "options": question.get("options") or [],
+                "options_gu": question.get("options_gu"),
+                "option_images": question.get("option_images") or [],
+                "option_images_gu": question.get("option_images_gu") or [],
+                "answer_index": question.get("answer_index"),
+                "answer_letter": question.get("answer_letter"),
+                "answer_text": question.get("answer_text"),
+                "chosen": result.get("chosen"),
+                "scored": bool(result.get("scored")),
+                "marked": qid in marked_set,
+                "note": question.get("note") or "",
+                "has_images": bool(question.get("has_images")),
+            }
+        )
+    return details
+
+
+def _save_attempt(
+    request: Request,
+    paper_label: Any,
+    totals: dict[str, Any],
+    elapsed_seconds: Any,
+    details: list[dict[str, Any]] | None = None,
+    sections: list[dict[str, Any]] | None = None,
+) -> None:
     current = get_current_user(request)
     if not current:
         return
+    doc: dict[str, Any] = {
+        "email": current["email"],
+        "name": current["name"],
+        "paper": paper_label,
+        "score": totals["score"],
+        "total": totals["total"],
+        "correct": totals["correct"],
+        "wrong": totals["wrong"],
+        "unattempted": totals["unattempted"],
+        "accuracy": totals["accuracy"],
+        "elapsed_seconds": elapsed_seconds,
+        "submitted_at": datetime.now(timezone.utc),
+    }
+    if details is not None:
+        doc["details"] = details
+    if sections is not None:
+        doc["sections"] = sections
     try:
-        attempts_col().insert_one(
-            {
-                "email": current["email"],
-                "name": current["name"],
-                "paper": paper_label,
-                "score": totals["score"],
-                "total": totals["total"],
-                "correct": totals["correct"],
-                "wrong": totals["wrong"],
-                "unattempted": totals["unattempted"],
-                "accuracy": totals["accuracy"],
-                "elapsed_seconds": elapsed_seconds,
-                "submitted_at": datetime.now(timezone.utc),
-            }
-        )
+        attempts_col().insert_one(doc)
     except Exception:
         pass
 
@@ -1638,6 +1906,8 @@ def submit_mock(payload: MockSubmitPayload, request: Request, section: str = "")
         "Sectional: " + spec["name"] if spec else "Random",
         totals,
         payload.elapsed_seconds,
+        details=build_attempt_details(questions, review, payload.marked),
+        sections=sections,
     )
     return {
         "paper": "sectional" if spec else "random",

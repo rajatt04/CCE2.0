@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}My Results — CCE 2.0{% endblock %}
+{% block description %}Every saved Full Mock and Sectional Mock attempt with full question-by-question solutions.{% endblock %}
+
+{% block content %}
+<section class="results-page">
+  <header class="results-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">fact_check</span> Your personal hub</span>
+    <h1>My Results</h1>
+    <p class="profile-note">Every Full Mock and Sectional Mock you finish is saved here — with the full question paper, your selection, the official answer and a complete score breakdown.</p>
+
+    <nav class="result-filter-pills" aria-label="Filter saved results">
+      <a class="result-pill{% if filter == 'all' %} is-active{% endif %}" href="/results?filter=all">All <span>{{ counts.all }}</span></a>
+      <a class="result-pill{% if filter == 'full' %} is-active{% endif %}" href="/results?filter=full">Full Mock <span>{{ counts.full }}</span></a>
+      <a class="result-pill{% if filter == 'sectional' %} is-active{% endif %}" href="/results?filter=sectional">Sectional <span>{{ counts.sectional }}</span></a>
+    </nav>
+  </header>
+
+  {% if attempts %}
+  <div class="results-grid">
+    {% for a in attempts %}
+    <article class="card result-card">
+      <div class="result-card-top">
+        <span class="result-type-chip{% if a.is_sectional %} is-sectional{% endif %}">
+          <span class="material-symbols-rounded" aria-hidden="true">{% if a.is_sectional %}grid_view{% else %}quiz{% endif %}</span>
+          {{ a.title }}
+        </span>
+        <span class="result-date">{{ a.submitted_display }}</span>
+      </div>
+
+      <div class="result-card-score"><strong>{{ a.score }}</strong><span>/ {{ a.total }}</span></div>
+
+      <div class="result-card-stats">
+        <div><span>Accuracy</span><strong>{{ a.accuracy }}%</strong></div>
+        <div><span>Time taken</span><strong>{{ a.duration_display }}</strong></div>
+        <div class="result-responses"><span>Responses</span><strong>{{ a.correct }}<span class="resp-ok">✓</span> · {{ a.wrong }}<span class="resp-bad">✗</span> · {{ a.unattempted }}<span class="resp-skip">–</span></strong></div>
+      </div>
+
+      {% if a.has_details %}
+      <a class="btn filled result-open" href="/results/{{ a.question_id }}">View Result &amp; Solutions <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      {% else %}
+      <span class="result-legacy-note">Older attempt — score summary only</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card results-empty">
+    <span class="material-symbols-rounded" aria-hidden="true">inbox</span>
+    <h2>{% if filter == 'sectional' %}No sectional attempts yet{% elif filter == 'full' %}No full mock attempts yet{% else %}No saved results yet{% endif %}</h2>
+    <p class="profile-note">Finish a mock test and it will appear here with full solutions.</p>
+    <a class="btn filled" href="/papers{% if filter == 'sectional' %}?mode=sectional{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start a mock test</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

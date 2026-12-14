@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Analysis — CCE 2.0 performance dashboard{% endblock %}
+{% block description %}Track accuracy, score and subject-wise performance across all your saved mock tests.{% endblock %}
+
+{% block content %}
+<section class="analysis-page">
+  <header class="analysis-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">insights</span> Your progress</span>
+    <h1>Analysis</h1>
+    <p class="profile-note">See how your accuracy and speed move across every saved mock, and which Tier-1 subject needs the most practice.</p>
+  </header>
+
+  <div class="kpi-grid">
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">assignment_done</span></span>
+      <span class="kpi-label">Total Mocks</span>
+      <strong class="kpi-value">{{ total_mocks }}</strong>
+      <small class="kpi-sub">All saved attempts</small>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">target</span></span>
+      <span class="kpi-label">Average Accuracy</span>
+      <strong class="kpi-value">{{ avg_accuracy }}%</strong>
+      <small class="kpi-sub">Across all mocks</small>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span></span>
+      <span class="kpi-label">Best Score</span>
+      <strong class="kpi-value">{{ best_score }}</strong>
+      <small class="kpi-sub">Your highest mark</small>
+    </article>
+    <article class="card kpi-card {% if accuracy_shift > 0 %}is-up{% elif accuracy_shift < 0 %}is-down{% endif %}">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></span>
+      <span class="kpi-label">Accuracy Shift</span>
+      <strong class="kpi-value">{% if accuracy_shift > 0 %}▲ +{{ accuracy_shift }}%{% elif accuracy_shift < 0 %}▼ {{ accuracy_shift }}%{% else %}— 0%{% endif %}</strong>
+      <small class="kpi-sub">vs. previous mock</small>
+    </article>
+  </div>
+
+  <section class="card chart-card">
+    <div class="chart-head">
+      <div>
+        <h2>Accuracy &amp; Score Timeline</h2>
+        <p>Every attempt in order. Hover or tap a point to see the exact change from the previous mock.</p>
+      </div>
+      <div class="segmented chart-toggle" id="timeline-toggle" role="group" aria-label="Timeline filter">
+        <button type="button" data-type="full" class="is-active" aria-pressed="true">Full Mock</button>
+        <button type="button" data-type="sectional" aria-pressed="false">Sectional</button>
+      </div>
+    </div>
+    <div class="chart-wrap" id="timeline-wrap">
+      <svg id="timeline-chart" viewBox="0 0 900 320" role="img" aria-label="Accuracy and score timeline chart"></svg>
+      <div class="chart-tooltip" id="timeline-tooltip" hidden></div>
+    </div>
+    <p class="chart-legend"><span class="legend-accuracy">● Accuracy %</span><span class="legend-score">● Score %</span><span class="legend-delta">▲ / ▼ change from previous mock</span></p>
+  </section>
+
+  <section class="card chart-card subject-card">
+    <div class="chart-head">
+      <div>
+        <h2>Subject-wise Breakdown</h2>
+        <p>Average accuracy and pace (seconds per question) across all your attempts.</p>
+      </div>
+    </div>
+    <div class="subject-bars">
+      {% for s in subjects %}
+      <div class="subject-row">
+        <span class="subject-name">{{ s.name }}</span>
+        <div class="subject-meter"><span style="--value: {{ s.accuracy }}%"></span></div>
+        <strong class="subject-accuracy">{{ s.accuracy }}%</strong>
+        <span class="subject-pace">{{ s.pace }} sec/q</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% if weakest %}
+    <a class="btn filled subject-cta" href="{{ weakest.practise_url }}"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice Sectional Mock: {{ weakest.name }} →</a>
+    {% else %}
+    <a class="btn filled subject-cta" href="/papers?mode=sectional"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice Sectional Mock →</a>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="timeline-data" type="application/json">{{ timeline | tojson }}</script>
+<script src="/static/js/analysis.js?v=1" defer></script>
+{% endblock %}

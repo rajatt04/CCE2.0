@@ -79,16 +79,20 @@
     });
   }
 
+  function openFor(card) {
+    currentSection = card.getAttribute("data-section") || "";
+    var preferred = Number(card.getAttribute("data-default")) || 15;
+    maxQuestions = Number(card.getAttribute("data-max")) || preferred;
+    sectionLabel.textContent = currentSection;
+    countInput.value = String(Math.min(preferred, maxQuestions));
+    refresh();
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
   Array.prototype.forEach.call(cards, function (card) {
     card.addEventListener("click", function () {
-      currentSection = card.getAttribute("data-section") || "";
-      var preferred = Number(card.getAttribute("data-default")) || 15;
-      maxQuestions = Number(card.getAttribute("data-max")) || preferred;
-      sectionLabel.textContent = currentSection;
-      countInput.value = String(Math.min(preferred, maxQuestions));
-      refresh();
-      if (dialog.showModal) dialog.showModal();
-      else dialog.setAttribute("open", "");
+      openFor(card);
     });
   });
 
@@ -119,5 +123,14 @@
       window.location.href =
         "/mock?section=" + encodeURIComponent(currentSection) + "&count=" + count;
     });
+  }
+
+  // Analysis deep-link: /papers?mode=sectional&section=<name> opens that setup.
+  var wantedSection = new URL(window.location.href).searchParams.get("section");
+  if (wantedSection) {
+    var match = Array.prototype.find.call(cards, function (card) {
+      return card.getAttribute("data-section") === wantedSection;
+    });
+    if (match) openFor(match);
   }
 })();

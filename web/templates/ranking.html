@@ -10,19 +10,11 @@
       Leaderboard
     </span>
     <h1>Ranking</h1>
-    <p class="profile-note">{% if view == 'sectional' %}Focused 15/30/60-mark sectional attempts are ranked here — highest first. Full mocks have their own leaderboard.{% else %}150-mark full mock attempts are ranked here — highest first. Sectional results are kept in a separate leaderboard.{% endif %}</p>
-
-    <nav class="ranking-tabs" aria-label="Leaderboard type">
-      <a class="ranking-tab{% if view == 'full' %} is-active{% endif %}" href="/ranking?view=full">Full Mock</a>
-      <a class="ranking-tab{% if view == 'sectional' %} is-active{% endif %}" href="/ranking?view=sectional">Sectional <span class="new-tag">NEW</span></a>
-    </nav>
+    <p class="profile-note">Every 150-mark full mock attempt is ranked here — highest first. Your sectional practice lives in <a href="/results?filter=sectional">My Results</a> and <a href="/analysis">Analysis</a>.</p>
 
     {% if attempts %}
     {% if your_best %}
-    <div class="your-rank-pill">
-      <span class="your-rank-line"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your best rank: <strong>#{{ your_best.rank }}</strong></span>
-      <span class="your-rank-detail">{{ your_best.score }} / {{ your_best.total }} · {% if your_best.paper == "Random" %}Full Mock{% elif your_best.paper.startswith("Sectional:") %}{{ your_best.paper }}{% else %}Paper {{ your_best.paper }}{% endif %}</span>
-    </div>
+    <div class="your-rank-pill"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span> Your best rank: <strong>#{{ your_best.rank }}</strong> · {{ your_best.score }} / {{ your_best.total }} · Full Mock</div>
     {% endif %}
     <div class="profile-table-wrap ranking-table-wrap">
       <table class="profile-table">
@@ -43,7 +35,7 @@
           {% for a in attempts %}
           <tr{% if a.is_mine %} class="is-mine"{% endif %}>
             <td><span class="rank-student"><span class="rank-badge{% if a.rank <= 3 %} rank-{{ a.rank }}{% endif %}">#{{ a.rank }}</span>{% if a.profile_image_url %}<img class="avatar-img ranking-photo-img" src="{{ a.profile_image_url }}" alt="" width="34" height="34">{% else %}<span class="material-symbols-rounded ranking-default-icon" aria-hidden="true">account_circle</span>{% endif %}<span class="rank-student-name">{{ a.name }}</span></span></td>
-            <td>{% if a.paper == "Random" %}Full Mock{% elif a.paper.startswith("Sectional:") %}{{ a.paper }}{% else %}Paper {{ a.paper }}{% endif %}</td>
+            <td>Full Mock</td>
             <td class="rank-score"><strong>{{ a.score }} / {{ a.total }}</strong></td>
             <td>{{ a.correct }}</td>
             <td>{{ a.wrong }}</td>
@@ -61,7 +53,7 @@
       {% for a in attempts %}
       <li class="ranking-card-item{% if a.is_mine %} is-mine{% endif %}">
         <div class="ranking-card-top">
-          <span class="rank-student"><span class="rank-badge{% if a.rank <= 3 %} rank-{{ a.rank }}{% endif %}">#{{ a.rank }}</span>{% if a.profile_image_url %}<img class="avatar-img ranking-photo-img" src="{{ a.profile_image_url }}" alt="" width="34" height="34">{% else %}<span class="material-symbols-rounded ranking-default-icon" aria-hidden="true">account_circle</span>{% endif %}<span class="ranking-card-name">{{ a.name }}<small>{% if a.paper == "Random" %}Full Mock{% elif a.paper.startswith("Sectional:") %}{{ a.paper }}{% else %}Paper {{ a.paper }}{% endif %}</small></span></span>
+          <span class="rank-student"><span class="rank-badge{% if a.rank <= 3 %} rank-{{ a.rank }}{% endif %}">#{{ a.rank }}</span>{% if a.profile_image_url %}<img class="avatar-img ranking-photo-img" src="{{ a.profile_image_url }}" alt="" width="34" height="34">{% else %}<span class="material-symbols-rounded ranking-default-icon" aria-hidden="true">account_circle</span>{% endif %}<span class="ranking-card-name">{{ a.name }}<small>Full Mock</small></span></span>
           <strong class="rank-card-score">{{ a.score }}<small> / {{ a.total }}</small></strong>
         </div>
         <div class="ranking-card-stats">
@@ -74,10 +66,10 @@
       {% endfor %}
     </ol>
     {% else %}
-    <p class="profile-note">{% if view == 'sectional' %}No sectional results yet. Pick a section and submit a focused mock to top this ranking.{% else %}No full mock results yet. Submit a 150-question mock and top the ranking.{% endif %}</p>
-    <a class="btn filled" href="/papers{% if view == 'sectional' %}?mode=sectional{% endif %}">
+    <p class="profile-note">No full mock results yet. Submit a 150-question mock and top the ranking.</p>
+    <a class="btn filled" href="/papers">
       <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
-      {% if view == 'sectional' %}Start a sectional mock{% else %}Start a full mock{% endif %}
+      Start a full mock
     </a>
     {% endif %}
   </div>

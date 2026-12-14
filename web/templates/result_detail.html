@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.title }} — Result &amp; Solutions — CCE 2.0{% endblock %}
+{% block description %}Full question-by-question review of your saved {{ attempt.title }} attempt.{% endblock %}
+
+{% block content %}
+<section class="detail-page">
+  <a class="back-link" href="/results"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> All results</a>
+
+  <header class="card detail-head">
+    <div class="detail-head-top">
+      <span class="result-type-chip{% if attempt.is_sectional %} is-sectional{% endif %}">
+        <span class="material-symbols-rounded" aria-hidden="true">{% if attempt.is_sectional %}grid_view{% else %}quiz{% endif %}</span>
+        {{ attempt.title }}
+      </span>
+      <span class="result-date">{{ attempt.submitted_display }} · {{ attempt.duration_display }} taken</span>
+    </div>
+    <h1>Result &amp; Solutions</h1>
+
+    <div class="detail-kpis">
+      <div><span>Score</span><strong>{{ attempt.score }} / {{ attempt.total }}</strong></div>
+      <div><span>Accuracy</span><strong>{{ attempt.accuracy }}%</strong></div>
+      <div class="is-good"><span>Correct</span><strong>{{ attempt.correct }}</strong></div>
+      <div class="is-bad"><span>Wrong</span><strong>{{ attempt.wrong }}</strong></div>
+      <div><span>Skipped</span><strong>{{ attempt.unattempted }}</strong></div>
+    </div>
+  </header>
+
+  {% if section_rows %}
+  <section class="card detail-breakdown">
+    <h2>Section breakdown</h2>
+    <div class="breakdown-rows">
+      {% for s in section_rows %}
+      <div class="breakdown-row">
+        <span class="breakdown-name">{{ s.name }}</span>
+        <div class="breakdown-meter"><span style="--value: {% if s.total %}{{ ((s.correct / s.total) * 100) | round | int }}{% else %}0{% endif %}%"></span></div>
+        <strong class="breakdown-score">{{ s.score }} / {{ s.total }}</strong>
+        <span class="breakdown-detail">{{ s.correct }}<span class="resp-ok">✓</span> · {{ s.wrong }}<span class="resp-bad">✗</span> · {{ s.unattempted }}<span class="resp-skip">–</span></span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if details %}
+  <section class="qa-section">
+    <div class="qa-head">
+      <div>
+        <h2>Question-by-question review</h2>
+        <p>Your selection, the official answer and every option — exactly as it appeared in the test.</p>
+      </div>
+      <nav class="qa-filter-pills" id="qa-filters" aria-label="Filter questions">
+        <button type="button" class="qa-pill is-active" data-filter="all" aria-pressed="true">All <span>{{ details | length }}</span></button>
+        <button type="button" class="qa-pill" data-filter="correct" aria-pressed="false">Correct <span>{{ details | selectattr('status', 'equalto', 'correct') | list | length }}</span></button>
+        <button type="button" class="qa-pill" data-filter="wrong" aria-pressed="false">Wrong <span>{{ details | selectattr('status', 'equalto', 'wrong') | list | length }}</span></button>
+        <button type="button" class="qa-pill" data-filter="skipped" aria-pressed="false">Skipped <span>{{ details | selectattr('status', 'equalto', 'skipped') | list | length }}</span></button>
+      </nav>
+    </div>
+
+    <div class="qa-list" id="qa-list">
+      {% for q in details %}
+      <article class="qa-card" data-status="{{ q.status }}">
+        <div class="qa-top">
+          <span class="qa-number">Q{{ q.number }}</span>
+          <span class="qa-section">{{ q.section }}</span>
+          <span class="qa-status status-{{ q.status }}">
+            <span class="material-symbols-rounded" aria-hidden="true">{% if q.status == 'correct' %}check_circle{% elif q.status == 'wrong' %}cancel{% else %}radio_button_unchecked{% endif %}</span>
+            {% if q.status == 'correct' %}Correct{% elif q.status == 'wrong' %}Wrong{% else %}Unattempted{% endif %}
+          </span>
+          {% if q.marked %}<span class="qa-marked"><span class="material-symbols-rounded" aria-hidden="true">bookmark</span> Marked</span>{% endif %}
+        </div>
+
+        <p class="qa-prompt">{{ q.prompt if q.prompt else 'Diagram-based question' }}</p>
+        {% for url in q.question_images %}<img class="qa-image" src="{{ url }}" alt="Question diagram" loading="lazy">{% endfor %}
+
+        <div class="qa-options">
+          {% for opt in q.answer_options %}
+          {% set idx = loop.index0 %}
+          {% set is_answer = (q.answer_index is number and idx == q.answer_index) %}
+          {% set is_chosen = (q.chosen is number and idx == q.chosen) %}
+          {% set imgs = q.answer_images[idx] if idx < (q.answer_images | length) else [] %}
+          <div class="qa-option{% if is_answer %} is-answer{% endif %}{% if is_chosen %} is-chosen{% if q.status == 'wrong' %} is-wrong-choice{% else %} is-correct-choice{% endif %}{% endif %}">
+            <span class="option-letter">{{ 'ABCD'[idx] if idx < 4 else idx + 1 }}</span>
+            <span class="qa-option-body">
+              <span>{{ opt if opt else 'Image option' }}</span>
+              {% for url in imgs %}<img src="{{ url }}" alt="Option diagram" loading="lazy">{% endfor %}
+            </span>
+            <span class="qa-badges">
+              {% if is_answer %}<span class="qa-badge badge-correct"><span class="material-symbols-rounded" aria-hidden="true">check</span> Correct answer</span>{% endif %}
+              {% if is_chosen %}<span class="qa-badge badge-{{ 'correct' if q.status == 'correct' else 'wrong' }}"><span class="material-symbols-rounded" aria-hidden="true">{% if q.status == 'correct' %}check{% else %}close{% endif %}</span> Your answer</span>{% endif %}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if q.status == 'skipped' %}<p class="qa-skipped-note">You did not attempt this question.{% if q.answer_index is number %} Official answer: <strong>{{ 'ABCD'[q.answer_index] if q.answer_index < 4 else q.answer_index + 1 }}</strong>{% endif %}</p>{% endif %}
+        {% if q.note %}<p class="qa-note"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span> {{ q.note }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <p class="qa-empty" id="qa-empty" hidden>No questions match this filter.</p>
+  </section>
+  {% else %}
+  <section class="card results-empty">
+    <span class="material-symbols-rounded" aria-hidden="true">history</span>
+    <h2>Detailed solutions unavailable</h2>
+    <p class="profile-note">This older attempt was saved before full question storage. Your score summary above is still complete.</p>
+    <a class="btn filled" href="/papers"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start a new mock</a>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="/static/js/results.js?v=1" defer></script>{% endblock %}
