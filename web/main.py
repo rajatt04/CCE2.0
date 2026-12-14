@@ -1218,6 +1218,39 @@ def results_page(request: Request):
     )
 
 
+def clean_question_text(text: Any) -> str:
+    """Strip trailing numeric artifacts (e.g. '?255') left in bank prompts."""
+    cleaned = str(text or "")
+    cleaned = re.sub(r"([?.!])\s*\d{2,}\s*$", r"\1", cleaned)
+    cleaned = re.sub(r"\s\d{6,}\s*$", "", cleaned)
+    return cleaned.strip()
+
+
+def _subject_short_label(name: str) -> str:
+    if name == "General Awareness and Current Affairs":
+        return "General Awareness"
+    return name
+
+
+def _weakest_section_row(rows: list[dict[str, Any]], order: list[str]) -> str:
+    """Section with the lowest accuracy among attempted sections, blueprint order breaks ties."""
+    best_name = ""
+    best_key: tuple[float, int] | None = None
+    for index, name in enumerate(order):
+        row = next((r for r in rows if r.get("name") == name), None)
+        if not row:
+            continue
+        attempted = int(row.get("correct") or 0) + int(row.get("wrong") or 0)
+        if not attempted:
+            continue
+        accuracy = int(row.get("correct") or 0) * 100 / attempted
+        key = (accuracy, index)
+        if best_key is None or key < best_key:
+            best_key = key
+            best_name = name
+    return best_name
+
+
 @app.get("/results/{attempt_id}", response_class=HTMLResponse)
 def result_detail_page(request: Request, attempt_id: str):
     """Full score breakdown plus question-by-answer review for one attempt."""
@@ -1233,8 +1266,11 @@ def result_detail_page(request: Request, attempt_id: str):
         raise HTTPException(status_code=404, detail="Result not found.")
     prepare_attempt_display(attempt)
 
+    # Normalize every question into one review array. The summary KPIs, the
+    # section breakdown and the filter counts are all derived from this same
+    # array below, so the numbers on the page always reconcile.
     details = list(attempt.get("details") or [])
-    for item in details:
+    for position, item in enumerate(details, start=1):
         chosen = item.get("chosen")
         correct = item.get("answer_index")
         if not item.get("scored") or not isinstance(correct, int):
@@ -1245,22 +1281,101 @@ def result_detail_page(request: Request, attempt_id: str):
             item["status"] = "correct"
         else:
             item["status"] = "wrong"
-        item["prompt"] = item.get("question") or item.get("question_gu") or ""
+        # Stored "number" is the question bank's own numbering (duplicated,
+        # out of order); the review numbers questions by attempt position.
+        item["display_number"] = position
+        item["prompt"] = clean_question_text(
+            item.get("question") or item.get("question_gu") or ""
+        )
         item["answer_options"] = item.get("options") or item.get("options_gu") or []
         item["answer_images"] = item.get("option_images") or item.get("option_images_gu") or []
-
-    section_rows = []
-    for section in attempt.get("sections") or []:
-        section_rows.append(
-            {
-                "name": section.get("name") or "Other",
-                "score": section.get("score", 0),
-                "correct": section.get("correct", 0),
-                "wrong": section.get("wrong", 0),
-                "unattempted": section.get("unattempted", 0),
-                "total": section.get("total", 0),
-            }
+        item["has_option_images"] = any(
+            (isinstance(entry, list) and entry) or isinstance(entry, str) and entry
+            for entry in item["answer_images"]
         )
+
+    subject_order = [spec["name"] for spec in SECTIONAL_BLUEPRINT]
+    subject_filters: list[dict[str, Any]] = []
+    section_rows: list[dict[str, Any]] = []
+    retake_url = "/mock"
+    practice_url = "/papers?mode=sectional"
+    if details:
+        counts = {"correct": 0, "wrong": 0, "skipped": 0}
+        by_section: dict[str, dict[str, Any]] = {}
+        for item in details:
+            counts[item["status"]] += 1
+            name = item.get("section") or "Other"
+            row = by_section.get(name)
+            if row is None:
+                row = {
+                    "name": name,
+                    "score": 0,
+                    "correct": 0,
+                    "wrong": 0,
+                    "unattempted": 0,
+                    "total": 0,
+                }
+                by_section[name] = row
+            row["total"] += 1
+            if item["status"] == "correct":
+                row["correct"] += 1
+                row["score"] += 1
+            elif item["status"] == "wrong":
+                row["wrong"] += 1
+                row["score"] -= 0.25
+            else:
+                row["unattempted"] += 1
+
+        attempted = counts["correct"] + counts["wrong"]
+        attempt["correct"] = counts["correct"]
+        attempt["wrong"] = counts["wrong"]
+        attempt["unattempted"] = counts["skipped"]
+        attempt["total"] = len(details)
+        attempt["score"] = round(counts["correct"] - counts["wrong"] * 0.25, 2)
+        attempt["accuracy"] = (
+            round(counts["correct"] * 100 / attempted, 1) if attempted else 0.0
+        )
+
+        ordered_names = [n for n in subject_order if n in by_section]
+        ordered_names += [n for n in by_section if n not in subject_order]
+        for name in ordered_names:
+            row = by_section[name]
+            row["score"] = round(row["score"], 2)
+            section_rows.append(row)
+            subject_filters.append(
+                {
+                    "name": name,
+                    "label": _subject_short_label(name),
+                    "count": row["total"],
+                }
+            )
+
+        if attempt["is_sectional"]:
+            section_name = str(attempt.get("paper") or "").split(":", 1)[-1].strip()
+            if section_name:
+                retake_url = "/papers?mode=sectional&section=" + quote_plus(section_name)
+                practice_url = retake_url
+        if counts["wrong"]:
+            weakest = _weakest_section_row(section_rows, subject_order)
+            if weakest:
+                practice_url = "/papers?mode=sectional&section=" + quote_plus(weakest)
+    else:
+        for section in attempt.get("sections") or []:
+            section_rows.append(
+                {
+                    "name": section.get("name") or "Other",
+                    "score": section.get("score", 0),
+                    "correct": section.get("correct", 0),
+                    "wrong": section.get("wrong", 0),
+                    "unattempted": section.get("unattempted", 0),
+                    "total": section.get("total", 0),
+                }
+            )
+        if attempt["is_sectional"]:
+            section_name = str(attempt.get("paper") or "").split(":", 1)[-1].strip()
+            if section_name:
+                retake_url = "/papers?mode=sectional&section=" + quote_plus(section_name)
+                practice_url = retake_url
 
     return templates.TemplateResponse(
         request=request,
@@ -1271,6 +1386,9 @@ def result_detail_page(request: Request, attempt_id: str):
             "attempt": attempt,
             "details": details,
             "section_rows": section_rows,
+            "subject_filters": subject_filters,
+            "retake_url": retake_url,
+            "practice_url": practice_url,
         },
     )
 

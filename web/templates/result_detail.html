@@ -17,11 +17,16 @@
     <h1>Result &amp; Solutions</h1>
 
     <div class="detail-kpis">
-      <div><span>Score</span><strong>{{ attempt.score }} / {{ attempt.total }}</strong></div>
+      <div class="kpi-score"><span>Score</span><strong>{{ attempt.score }} / {{ attempt.total }}</strong></div>
       <div><span>Accuracy</span><strong>{{ attempt.accuracy }}%</strong></div>
       <div class="is-good"><span>Correct</span><strong>{{ attempt.correct }}</strong></div>
       <div class="is-bad"><span>Wrong</span><strong>{{ attempt.wrong }}</strong></div>
       <div><span>Skipped</span><strong>{{ attempt.unattempted }}</strong></div>
+    </div>
+
+    <div class="detail-actions">
+      <a class="btn filled" href="{{ retake_url }}"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span> Retake Mock</a>
+      {% if attempt.wrong %}<a class="btn outlined" href="{{ practice_url }}"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Practice Wrong Questions</a>{% endif %}
     </div>
   </header>
 
@@ -56,11 +61,38 @@
       </nav>
     </div>
 
+    {% if subject_filters | length > 1 %}
+    <nav class="qa-subject-pills" id="qa-subject-filters" aria-label="Filter by subject">
+      <button type="button" class="qa-pill is-active" data-section-filter="all" aria-pressed="true">All Subjects <span>{{ details | length }}</span></button>
+      {% for s in subject_filters %}
+      <button type="button" class="qa-pill" data-section-filter="{{ s.name }}" aria-pressed="false">{{ s.label }} <span>{{ s.count }}</span></button>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    <details class="question-palette" id="question-palette">
+      <summary>
+        <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
+        Question grid
+        <span class="palette-summary-note">{{ details | length }} questions · tap a number to jump</span>
+      </summary>
+      <div class="palette-grid">
+        {% for q in details %}
+        <a class="palette-cell is-{{ q.status }}" href="#q-{{ q.display_number }}" data-jump="q-{{ q.display_number }}">{{ q.display_number }}</a>
+        {% endfor %}
+      </div>
+      <div class="palette-legend">
+        <span><span class="legend-dot is-correct"></span>Correct</span>
+        <span><span class="legend-dot is-wrong"></span>Wrong</span>
+        <span><span class="legend-dot is-skipped"></span>Skipped</span>
+      </div>
+    </details>
+
     <div class="qa-list" id="qa-list">
       {% for q in details %}
-      <article class="qa-card" data-status="{{ q.status }}">
+      <article class="qa-card" id="q-{{ q.display_number }}" data-status="{{ q.status }}" data-section="{{ q.section }}">
         <div class="qa-top">
-          <span class="qa-number">Q{{ q.number }}</span>
+          <span class="qa-number">Q{{ q.display_number }}</span>
           <span class="qa-section">{{ q.section }}</span>
           <span class="qa-status status-{{ q.status }}">
             <span class="material-symbols-rounded" aria-hidden="true">{% if q.status == 'correct' %}check_circle{% elif q.status == 'wrong' %}cancel{% else %}radio_button_unchecked{% endif %}</span>
@@ -72,7 +104,7 @@
         <p class="qa-prompt">{{ q.prompt if q.prompt else 'Diagram-based question' }}</p>
         {% for url in q.question_images %}<img class="qa-image" src="{{ url }}" alt="Question diagram" loading="lazy">{% endfor %}
 
-        <div class="qa-options">
+        <div class="qa-options{% if q.has_option_images %} has-images{% endif %}">
           {% for opt in q.answer_options %}
           {% set idx = loop.index0 %}
           {% set is_answer = (q.answer_index is number and idx == q.answer_index) %}
@@ -81,8 +113,8 @@
           <div class="qa-option{% if is_answer %} is-answer{% endif %}{% if is_chosen %} is-chosen{% if q.status == 'wrong' %} is-wrong-choice{% else %} is-correct-choice{% endif %}{% endif %}">
             <span class="option-letter">{{ 'ABCD'[idx] if idx < 4 else idx + 1 }}</span>
             <span class="qa-option-body">
-              <span>{{ opt if opt else 'Image option' }}</span>
-              {% for url in imgs %}<img src="{{ url }}" alt="Option diagram" loading="lazy">{% endfor %}
+              {% if opt %}<span>{{ opt }}</span>{% endif %}
+              {% if imgs is string %}{% if imgs %}<img class="qa-option-img" src="{{ imgs }}" alt="Option diagram" loading="lazy">{% endif %}{% else %}{% for url in imgs %}<img class="qa-option-img" src="{{ url }}" alt="Option diagram" loading="lazy">{% endfor %}{% endif %}
             </span>
             <span class="qa-badges">
               {% if is_answer %}<span class="qa-badge badge-correct"><span class="material-symbols-rounded" aria-hidden="true">check</span> Correct answer</span>{% endif %}
@@ -110,4 +142,4 @@
 </section>
 {% endblock %}
 
-{% block scripts %}<script src="/static/js/results.js?v=1" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/js/results.js?v=2" defer></script>{% endblock %}
