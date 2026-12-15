@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Settings — CCE 2.0{% endblock %}
-{% block description %}Appearance settings: light, dark or auto color mode, design themes with friendly names and live previews, and maintainer contact.{% endblock %}
+{% block description %}Appearance settings: light, dark or auto color mode, font size, design themes with friendly names and live previews, and maintainer contact.{% endblock %}
 
 {% block content %}
 <section class="settings-page-section">
@@ -11,7 +11,7 @@
       </a>
       <div>
         <h1>Appearance</h1>
-        <p>Select a color mode and design theme — <span class="settings-current" id="current-design-name">Classic Crimson</span> is currently selected. Every design below shows a real color + font preview; one click restyles the whole site.</p>
+        <p>Select a color mode, font size and design theme — <span class="settings-current" id="current-design-name">Classic Crimson</span> is currently selected. Every design below shows a real color + font preview; one click restyles the whole site.</p>
       </div>
     </div>
 
@@ -21,6 +21,15 @@
         <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
         <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
         <button type="button" data-set-theme="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">format_size</span> Font size</span>
+      <div class="segmented settings-segmented" role="group" aria-label="Font size">
+        <button type="button" data-set-font-size="small" aria-pressed="false">Small</button>
+        <button type="button" data-set-font-size="medium" aria-pressed="true">Medium</button>
+        <button type="button" data-set-font-size="large" aria-pressed="false">Large</button>
       </div>
     </div>
 

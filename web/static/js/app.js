@@ -8,6 +8,8 @@
     volkhov: "Classic Crimson"
   };
   var DEFAULT_DESIGN = "volkhov";
+  var FONT_SIZES = ["small", "medium", "large"];
+  var DEFAULT_FONT_SIZE = "medium";
 
   function store(key, value) {
     try {
@@ -28,6 +30,15 @@
     }
   }
 
+  function readFontSize() {
+    try {
+      var saved = localStorage.getItem("cce.fontSize");
+      return FONT_SIZES.indexOf(saved) >= 0 ? saved : DEFAULT_FONT_SIZE;
+    } catch (error) {
+      return DEFAULT_FONT_SIZE;
+    }
+  }
+
   function effectiveTheme(mode) {
     if (mode === "light" || mode === "dark") return mode;
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -41,11 +52,16 @@
       root.dataset.design = design;
       store("cce.design", design);
     }
+    var fontSize = readFontSize();
+    root.dataset.fontSize = fontSize;
     document.querySelectorAll("[data-set-theme]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme));
     });
     document.querySelectorAll("[data-set-design]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.setDesign === design));
+    });
+    document.querySelectorAll("[data-set-font-size]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.setFontSize === fontSize));
     });
     var nameEl = document.getElementById("current-design-name");
     if (nameEl) {
@@ -85,6 +101,15 @@
     button.addEventListener("click", function () {
       root.dataset.design = button.dataset.setDesign;
       store("cce.design", button.dataset.setDesign);
+      paintSettings();
+    });
+  });
+
+  document.querySelectorAll("[data-set-font-size]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var next = FONT_SIZES.indexOf(button.dataset.setFontSize) >= 0 ? button.dataset.setFontSize : DEFAULT_FONT_SIZE;
+      root.dataset.fontSize = next;
+      store("cce.fontSize", next);
       paintSettings();
     });
   });
