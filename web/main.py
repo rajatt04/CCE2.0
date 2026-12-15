@@ -462,15 +462,38 @@ def settings_page(request: Request):
             maintainer["profile_image_url"] = doc.get("profile_image_url") or ""
     except Exception:
         pass
+    current = get_current_user(request)
     return templates.TemplateResponse(
         request=request,
         name="settings.html",
         context={
             "active_page": "",
-            "current_user": get_current_user(request),
+            "current_user": current,
             "maintainer": maintainer,
+            "category": get_user_category(current["email"]) if current else "General",
+            "categories": VALID_CATEGORIES,
+            "category_saved": request.query_params.get("saved") == "category",
         },
     )
+
+
+@app.post("/settings/category")
+async def settings_category_save(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    form = parse_qs((await request.body()).decode("utf-8"))
+    category = form.get("category", [""])[0]
+    if category not in VALID_CATEGORIES:
+        category = "General"
+    try:
+        users_col().update_one(
+            {"email": current["email"]},
+            {"$set": {"category": category, "updated_at": datetime.now(timezone.utc)}},
+        )
+    except Exception:
+        pass
+    return RedirectResponse("/settings?saved=category", status_code=303)
 
 
 # ---------------------------------------------------------------------------
@@ -1543,7 +1566,55 @@ def analysis_page(request: Request):
 # ---------------------------------------------------------------------------
 
 EXAM_DATE = date(2026, 12, 21)
-PREP_TARGET = 112
+
+# CCE 1.0 official category cut-offs (out of 150) drive each category's target.
+PREP_TARGETS = {
+    "General": 118,
+    "EWS": 112,
+    "SEBC": 112,
+    "SC": 112,
+    "ST": 100,
+}
+
+CATEGORY_SECTION_TARGETS = {
+    "General": {
+        "Reasoning": 48,
+        "Quantitative Aptitude": 28,
+        "General Awareness and Current Affairs": 17,
+        "English": 11,
+        "Gujarati": 14,
+    },
+    "EWS": {
+        "Reasoning": 46,
+        "Quantitative Aptitude": 27,
+        "General Awareness and Current Affairs": 15,
+        "English": 10,
+        "Gujarati": 14,
+    },
+    "SEBC": {
+        "Reasoning": 46,
+        "Quantitative Aptitude": 27,
+        "General Awareness and Current Affairs": 15,
+        "English": 10,
+        "Gujarati": 14,
+    },
+    "SC": {
+        "Reasoning": 46,
+        "Quantitative Aptitude": 27,
+        "General Awareness and Current Affairs": 15,
+        "English": 10,
+        "Gujarati": 14,
+    },
+    "ST": {
+        "Reasoning": 41,
+        "Quantitative Aptitude": 24,
+        "General Awareness and Current Affairs": 13,
+        "English": 10,
+        "Gujarati": 12,
+    },
+}
+
+VALID_CATEGORIES = tuple(PREP_TARGETS)
 
 PREP_BLUEPRINT = [
     {
@@ -1648,8 +1719,19 @@ PREP_DAYS = [
 ]
 
 
+def get_user_category(email: str) -> str:
+    try:
+        doc = users_col().find_one({"email": email}, {"_id": 0, "category": 1})
+    except Exception:
+        doc = None
+    value = str((doc or {}).get("category") or "General")
+    return value if value in VALID_CATEGORIES else "General"
+
+
 def build_prep_plan(email: str) -> dict[str, Any]:
     """Turn the candidate's latest sectional mocks into a 150-mark action plan."""
+    category = get_user_category(email)
+    targets = CATEGORY_SECTION_TARGETS[category]
     try:
         attempts = list(
             attempts_col()
@@ -1710,7 +1792,8 @@ def build_prep_plan(email: str) -> dict[str, Any]:
                 "current": current,
                 "projected": projected,
                 "projected_marks": projected_marks,
-                "gap": round(max(0.0, spec["target"] - current), 1),
+                "target": targets[spec["name"]],
+                "gap": round(max(0.0, targets[spec["name"]] - current), 1),
                 "pace": pace,
                 "practice_url": practice_url,
             }
@@ -1728,7 +1811,11 @@ def build_prep_plan(email: str) -> dict[str, Any]:
         "current_total": round(sum(row["current"] for row in rows), 1),
         "projected_total": round(sum(row["projected_marks"] for row in rows), 1),
         "blank_total": sum(row["blank"] for row in rows),
-        "target_total": PREP_TARGET,
+        "target_total": PREP_TARGETS[category],
+        "category": category,
+        "category_cutoff": next(
+            row for row in PREP_CUTOFFS if row["category"] == category
+        ),
         "days_left": days_left,
         "days": [
             {"number": index, **day} for index, day in enumerate(plan_days, start=1)

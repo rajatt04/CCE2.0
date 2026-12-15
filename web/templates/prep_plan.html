@@ -15,7 +15,7 @@
       {% else %}
       <span><span class="material-symbols-rounded" aria-hidden="true">schedule</span> Revision mode</span>
       {% endif %}
-      <span><span class="material-symbols-rounded" aria-hidden="true">flag</span> Safe target {{ plan.target_total }}+</span>
+      <span><span class="material-symbols-rounded" aria-hidden="true">flag</span> {{ plan.category }} · safe target {{ plan.target_total }}+</span>
     </div>
   </header>
 
@@ -101,7 +101,7 @@
       <div class="chart-head">
         <div>
           <h2 id="prep-cutoff-title">CCE 1.0 reference cut-offs</h2>
-          <p>Official category-wise marks, out of 150. The 40% floor is 60 marks; actual calls are merit-based.</p>
+          <p>Your category: <strong>{{ plan.category }}</strong> · Group A {{ '%.2f' | format(plan.category_cutoff.group_a) }} · Group B {{ '%.2f' | format(plan.category_cutoff.group_b) }}. Official marks out of 150; the 40% floor is 60.</p>
         </div>
       </div>
       <div class="ca-table-wrap">
@@ -109,7 +109,7 @@
           <thead><tr><th>Category</th><th>Group A</th><th>Group B</th></tr></thead>
           <tbody>
             {% for row in plan.cutoffs %}
-            <tr{% if row.category == 'SC' %} class="is-highlight"{% endif %}>
+            <tr{% if row.category == plan.category %} class="is-highlight"{% endif %}>
               <td>{{ row.category }}</td>
               <td>{{ '%.2f' | format(row.group_a) }}</td>
               <td>{{ '%.2f' | format(row.group_b) }}</td>
