@@ -12,6 +12,10 @@ atlas-credentials.env
 # ---------------------------------------------------------------------------
 backup/
 data/
+# Monthly current-affairs notes are app content; source PDFs stay local.
+!data/
+data/*
+!data/*_Current_Affairs.md
 cloudinary_urls.json
 
 # ---------------------------------------------------------------------------

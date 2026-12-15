@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}CA Latest — Monthly Important Notes{% endblock %}
+{% block description %}Important current-affairs notes from every monthly PDF, grouped by month and topic.{% endblock %}
+
+{% block content %}
+<section class="ca-page">
+  <header class="ca-head">
+    <span class="eyebrow">
+      <span class="material-symbols-rounded" aria-hidden="true">newspaper</span> Monthly current affairs
+      <span class="ca-new-badge">New</span>
+    </span>
+    <h1>CA Latest</h1>
+    <p class="profile-note">Important notes from every monthly current-affairs PDF, grouped by month and topic. Revise one section at a time or jump straight to the latest edition.</p>
+    <div class="ca-meta" aria-label="Notes summary">
+      <span><span class="material-symbols-rounded" aria-hidden="true">calendar_month</span> {{ docs|length }} {% if docs|length == 1 %}month{% else %}months{% endif %}</span>
+      <span><span class="material-symbols-rounded" aria-hidden="true">notes</span> {{ total_notes }} important notes</span>
+      <span><span class="material-symbols-rounded" aria-hidden="true">menu_book</span> PDF-wise compilation</span>
+    </div>
+  </header>
+
+  {% if docs %}
+  <nav class="ca-jump" aria-label="Jump to a month">
+    {% for doc in docs %}
+    <a href="#{{ doc.anchor }}" class="{% if loop.first %}is-active{% endif %}">{{ doc.label }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="ca-months">
+    {% for doc in docs %}
+    <article class="card ca-month" id="{{ doc.anchor }}">
+      <header class="ca-month-head">
+        <div>
+          <span class="ca-month-kicker">Edition {{ loop.index }}</span>
+          <h2>{{ doc.label }}</h2>
+          <p class="ca-source"><span class="material-symbols-rounded" aria-hidden="true">description</span> Compiled from {{ doc.source }}</p>
+        </div>
+        <span class="ca-month-count">{{ doc.note_count }} notes</span>
+      </header>
+
+      <div class="ca-sections">
+        {% for section in doc.sections %}
+        <section class="ca-section" id="{{ doc.anchor }}-{{ section.slug }}">
+          <h3><a href="#{{ doc.anchor }}-{{ section.slug }}">{{ section.title }}</a></h3>
+          <div class="ca-notes">{{ section.html | safe }}</div>
+        </section>
+        {% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card ca-empty">
+    <span class="material-symbols-rounded" aria-hidden="true">article</span>
+    <h2>No notes uploaded yet</h2>
+    <p class="profile-note">Add a monthly current-affairs Markdown file to the <code>data</code> folder and it will appear here automatically.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
