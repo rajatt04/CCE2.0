@@ -593,12 +593,24 @@ def papers_page(request: Request):
             "attempts_count": attempts_count,
             "sectional_blueprint": [
                 {
-                    **spec,
-                    "available": available_section_questions(
-                        spec["name"], spec["question_count"]
-                    ),
-                }
-                for spec in SECTIONAL_BLUEPRINT
+                    "name": CA_SECTION,
+                    "question_count": 30,
+                    "marks": 30,
+                    "duration_minutes": 24,
+                    "icon": "newspaper",
+                    "description": "Monthly current-affairs questions from the CA Latest bank.",
+                    "available": available_ca_questions(),
+                    "is_ca": True,
+                },
+                *[
+                    {
+                        **spec,
+                        "available": available_section_questions(
+                            spec["name"], spec["question_count"]
+                        ),
+                    }
+                    for spec in SECTIONAL_BLUEPRINT
+                ],
             ],
         },
     )
@@ -629,7 +641,9 @@ def mock_test_page(
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
-    is_ca = str(ca or "").lower() in {"1", "true", "yes"}
+    is_ca = (
+        str(ca or "").lower() in {"1", "true", "yes"} or section == CA_SECTION
+    )
     spec = get_sectional_spec(section) if section and not is_ca else None
     if section and not is_ca and spec is None:
         return RedirectResponse("/papers?mode=sectional", status_code=302)
@@ -2427,6 +2441,8 @@ def submit_ca_mock(payload: MockSubmitPayload, request: Request):
 
 @app.get("/api/mock")
 def api_mock(section: str = "", count: int | None = None):
+    if section == CA_SECTION:
+        return api_ca_mock(count)
     projection = {"_id": 0}
     for field in ANSWER_FIELDS:
         projection[field] = 0
@@ -2505,6 +2521,8 @@ def api_mock(section: str = "", count: int | None = None):
 
 @app.post("/api/mock/submit")
 def submit_mock(payload: MockSubmitPayload, request: Request, section: str = ""):
+    if section == CA_SECTION:
+        return submit_ca_mock(payload, request)
     spec = get_sectional_spec(section) if section else None
     if section and spec is None:
         raise HTTPException(status_code=400, detail="Unknown section.")

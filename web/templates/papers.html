@@ -142,7 +142,7 @@
       <h1>One section. Full focus.</h1>
       <p>Practise one part of the Tier-1 syllabus at a time. Every sectional test uses a realistic timer based on its question count, with the same <strong>+1 / −0.25</strong> marking as the full exam.</p>
       <div class="mock-stats" aria-label="Sectional mock facts">
-        <div class="mock-stat"><strong>5</strong><span>Sections</span></div>
+        <div class="mock-stat"><strong>6</strong><span>Sections</span></div>
         <div class="mock-stat"><strong>48 sec</strong><span>per question</span></div>
         <div class="mock-stat"><strong>+1 / −0.25</strong><span>Marking</span></div>
       </div>
@@ -158,10 +158,10 @@
 
     <div class="sectional-grid">
       {% for spec in sectional_blueprint %}
-      <button type="button" class="card sectional-card" data-section="{{ spec.name }}" data-default="{{ spec.question_count }}" data-max="{{ spec.available }}">
+      <button type="button" class="card sectional-card{% if spec.is_ca %} is-ca{% endif %}" data-section="{{ spec.name }}" data-default="{{ spec.question_count }}" data-max="{{ spec.available }}">
         <span class="sectional-icon" aria-hidden="true"><span class="material-symbols-rounded">{{ spec.icon }}</span></span>
         <div class="sectional-card-body">
-          <h3>{{ spec.name }}</h3>
+          <h3>{{ spec.name }}{% if spec.is_ca %} <span class="new-tag">NEW</span>{% endif %}</h3>
           <p>{{ spec.description }}</p>
           <div class="sectional-meta">
             <span>{{ spec.question_count }} questions</span>
