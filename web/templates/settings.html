@@ -48,6 +48,17 @@
     <p class="settings-saved"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Category saved. Your preparation plan now uses the right cut-off.</p>
     {% endif %}
 
+    <div class="settings-row settings-category-row">
+      <span class="settings-label"><span class="material-symbols-rounded" aria-hidden="true">event</span> Exam date</span>
+      <form class="settings-category-form" method="post" action="/settings/exam-date">
+        <input type="date" name="exam_date" value="{{ exam_date }}" aria-label="Exam date">
+        <button class="btn filled" type="submit">Save</button>
+      </form>
+    </div>
+    {% if exam_date_saved %}
+    <p class="settings-saved"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Exam date saved. Your plan now counts down to the right day.</p>
+    {% endif %}
+
     <div class="design-grid" role="group" aria-label="Design themes">
                   <button type="button" class="design-card" data-set-design="montserrat" aria-pressed="false">
         <span class="design-preview" style="--preview-bg:#d3ddb0;--preview-accent:#55662a;--preview-text:#1c2210;--preview-heading:'Montserrat','Noto Sans Gujarati',sans-serif;--preview-body:'Fira Sans','Noto Sans Gujarati',sans-serif">

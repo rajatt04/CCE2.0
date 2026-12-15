@@ -473,6 +473,10 @@ def settings_page(request: Request):
             "category": get_user_category(current["email"]) if current else "General",
             "categories": VALID_CATEGORIES,
             "category_saved": request.query_params.get("saved") == "category",
+            "exam_date": get_user_exam_date(current["email"]).isoformat()
+            if current
+            else EXAM_DATE.isoformat(),
+            "exam_date_saved": request.query_params.get("saved") == "exam-date",
         },
     )
 
@@ -494,6 +498,31 @@ async def settings_category_save(request: Request):
     except Exception:
         pass
     return RedirectResponse("/settings?saved=category", status_code=303)
+
+
+@app.post("/settings/exam-date")
+async def settings_exam_date_save(request: Request):
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    form = parse_qs((await request.body()).decode("utf-8"))
+    try:
+        exam_date = date.fromisoformat(form.get("exam_date", [""])[0])
+    except ValueError:
+        exam_date = EXAM_DATE
+    try:
+        users_col().update_one(
+            {"email": current["email"]},
+            {
+                "$set": {
+                    "exam_date": exam_date.isoformat(),
+                    "updated_at": datetime.now(timezone.utc),
+                }
+            },
+        )
+    except Exception:
+        pass
+    return RedirectResponse("/settings?saved=exam-date", status_code=303)
 
 
 # ---------------------------------------------------------------------------
@@ -1728,6 +1757,18 @@ def get_user_category(email: str) -> str:
     return value if value in VALID_CATEGORIES else "General"
 
 
+def get_user_exam_date(email: str) -> date:
+    try:
+        doc = users_col().find_one({"email": email}, {"_id": 0, "exam_date": 1})
+    except Exception:
+        doc = None
+    value = str((doc or {}).get("exam_date") or "")
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return EXAM_DATE
+
+
 def build_prep_plan(email: str) -> dict[str, Any]:
     """Turn the candidate's latest sectional mocks into a 150-mark action plan."""
     category = get_user_category(email)
@@ -1799,8 +1840,15 @@ def build_prep_plan(email: str) -> dict[str, Any]:
             }
         )
 
-    days_left = (EXAM_DATE - datetime.now(IST).date()).days
-    plan_days = PREP_DAYS[: max(1, min(len(PREP_DAYS), days_left if days_left > 0 else 1))]
+    exam_date = get_user_exam_date(email)
+    days_left = (exam_date - datetime.now(IST).date()).days
+    if days_left <= 0:
+        day_indexes = [len(PREP_DAYS) - 1]
+    elif days_left >= len(PREP_DAYS):
+        day_indexes = list(range(len(PREP_DAYS)))
+    else:
+        day_indexes = list(range(days_left - 1)) + [len(PREP_DAYS) - 1]
+    plan_days = [PREP_DAYS[index] for index in day_indexes]
     ranked = sorted((row for row in rows if row["mock_total"]), key=lambda row: row["accuracy"], reverse=True)
     strengths = [row["short"] for row in ranked[:3]]
     watchlist = [row["short"] for row in reversed(ranked[-2:])]
@@ -1823,7 +1871,7 @@ def build_prep_plan(email: str) -> dict[str, Any]:
         "strengths": strengths,
         "watchlist": watchlist,
         "cutoffs": PREP_CUTOFFS,
-        "exam_date": EXAM_DATE.strftime("%d %b %Y"),
+        "exam_date": exam_date.strftime("%d %b %Y"),
     }
 
 

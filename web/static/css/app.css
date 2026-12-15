@@ -7439,7 +7439,8 @@ span.qa-section {
   gap: 8px;
 }
 
-.settings-category-form select {
+.settings-category-form select,
+.settings-category-form input[type="date"] {
   min-width: 150px;
   min-height: 40px;
   padding: 8px 12px;
@@ -7469,6 +7470,7 @@ span.qa-section {
 @media (max-width: 620px) {
   .settings-category-form,
   .settings-category-form select,
+  .settings-category-form input[type="date"],
   .settings-category-form .btn {
     width: 100%;
   }
