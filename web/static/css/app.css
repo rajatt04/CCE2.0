@@ -5840,11 +5840,12 @@ button.sectional-card {
   color: var(--md-sys-color-primary);
 }
 
-.qa-section {
+span.qa-section {
   padding: 4px 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--shape-full);
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
   font-weight: 700;
 }
@@ -6599,7 +6600,7 @@ button.sectional-card {
     font-size: 13px;
   }
 
-  .qa-section {
+  span.qa-section {
     padding: 3px 8px;
     font-size: 11px;
   }
