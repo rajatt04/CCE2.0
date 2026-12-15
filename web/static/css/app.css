@@ -6586,14 +6586,73 @@ button.sectional-card {
     width: 100%;
   }
 
+  .qa-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .qa-top {
+    gap: 8px;
+  }
+
+  .qa-number {
+    font-size: 13px;
+  }
+
+  .qa-section {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .qa-status {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .qa-prompt {
+    margin: 10px 0 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .qa-options {
+    gap: 7px;
+  }
+
   .qa-option {
     flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+  }
+
+  .qa-option .option-letter {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .qa-option-body {
+    font-size: 13px;
+    line-height: 1.5;
+    gap: 6px;
   }
 
   .qa-badges {
     justify-content: flex-start;
     width: 100%;
-    padding-left: 40px;
+    padding-left: 32px;
+    gap: 5px;
+  }
+
+  .qa-badge {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  .qa-skipped-note,
+  .qa-note {
+    font-size: 12px;
   }
 
   .chart-head {
