@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Preparation Plan — CCE 2.0{% endblock %}
+{% block description %}A personal revision plan built from your latest sectional mock scores, accuracy and pace.{% endblock %}
+
+{% block content %}
+<section class="prep-page">
+  <header class="prep-head">
+    <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">event_note</span> Personal plan</span>
+    <h1>Preparation Plan</h1>
+    <p class="profile-note">Built from your latest sectional attempts. It converts your current accuracy into a 150-mark exam score and shows exactly where the remaining marks are.</p>
+    <div class="prep-head-meta">
+      <span><span class="material-symbols-rounded" aria-hidden="true">calendar_today</span> Exam {{ plan.exam_date }}</span>
+      {% if plan.days_left > 0 %}
+      <span><span class="material-symbols-rounded" aria-hidden="true">schedule</span> {{ plan.days_left }} days left</span>
+      {% else %}
+      <span><span class="material-symbols-rounded" aria-hidden="true">schedule</span> Revision mode</span>
+      {% endif %}
+      <span><span class="material-symbols-rounded" aria-hidden="true">flag</span> Safe target {{ plan.target_total }}+</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid prep-kpis">
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">insights</span></span>
+      <span class="kpi-label">Current level</span>
+      <strong class="kpi-value">{{ plan.current_total }}</strong>
+      <small class="kpi-sub">Out of 150, normalized</small>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">speed</span></span>
+      <span class="kpi-label">Attempt everything</span>
+      <strong class="kpi-value">{{ plan.projected_total }}</strong>
+      <small class="kpi-sub">Same accuracy, no blanks</small>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">playlist_remove</span></span>
+      <span class="kpi-label">Blanks to recover</span>
+      <strong class="kpi-value">{{ plan.blank_total }}</strong>
+      <small class="kpi-sub">Across latest sections</small>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-icon"><span class="material-symbols-rounded" aria-hidden="true">emoji_events</span></span>
+      <span class="kpi-label">Need to add</span>
+      <strong class="kpi-value">{{ (plan.target_total - plan.current_total) | round(1) }}</strong>
+      <small class="kpi-sub">To reach {{ plan.target_total }}+</small>
+    </article>
+  </div>
+
+  {% if not plan.has_data %}
+  <section class="card prep-empty">
+    <span class="material-symbols-rounded" aria-hidden="true">fact_check</span>
+    <h2>Take a sectional mock first</h2>
+    <p>Your plan appears as soon as you save one sectional attempt. Start with Reasoning or General Awareness to give the plan the most useful data.</p>
+    <a class="btn filled" href="/papers?mode=sectional"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span> Choose a section <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+  </section>
+  {% endif %}
+
+  <section class="card prep-focus-card" aria-labelledby="prep-focus-title">
+    <div class="prep-section-head">
+      <div>
+        <h2 id="prep-focus-title">Your priority order</h2>
+        <p>Current marks are scaled to the real exam weightage. The projection assumes you attempt every question with today's accuracy.</p>
+      </div>
+      {% if plan.strengths %}
+      <div class="prep-chips">
+        <span class="prep-chip is-good">Strong: {{ plan.strengths | join(', ') }}</span>
+        <span class="prep-chip is-watch">Watch: {{ plan.watchlist | join(', ') }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="prep-rows">
+      {% for row in plan.rows %}
+      <article class="prep-row">
+        <div class="prep-row-main">
+          <span class="prep-row-icon"><span class="material-symbols-rounded" aria-hidden="true">{{ row.icon }}</span></span>
+          <div class="prep-row-title">
+            <h3>{{ row.short }}</h3>
+            <p>{{ row.focus }}</p>
+          </div>
+        </div>
+        <div class="prep-row-numbers">
+          <div><span>Now</span><strong>{{ row.current }}</strong></div>
+          <div><span>No blanks</span><strong>{{ row.projected }}</strong></div>
+          <div><span>Target</span><strong class="is-target">{{ row.target }}</strong></div>
+          <div><span>Gap</span><strong class="is-gap">+{{ row.gap }}</strong></div>
+        </div>
+        <div class="prep-row-foot">
+          <span>Accuracy {{ row.accuracy }}%</span>
+          {% if row.pace %}<span>Pace {{ row.pace }} sec/q</span>{% endif %}
+          {% if row.mock_total %}<span>{{ row.correct }} correct · {{ row.wrong }} wrong · {{ row.blank }} blank</span>{% endif %}
+          <a class="btn text" href="{{ row.practice_url }}"> practise <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="prep-two-col">
+    <section class="card prep-cutoff-card" aria-labelledby="prep-cutoff-title">
+      <div class="chart-head">
+        <div>
+          <h2 id="prep-cutoff-title">CCE 1.0 reference cut-offs</h2>
+          <p>Official category-wise marks, out of 150. The 40% floor is 60 marks; actual calls are merit-based.</p>
+        </div>
+      </div>
+      <div class="ca-table-wrap">
+        <table class="prep-table">
+          <thead><tr><th>Category</th><th>Group A</th><th>Group B</th></tr></thead>
+          <tbody>
+            {% for row in plan.cutoffs %}
+            <tr{% if row.category == 'SC' %} class="is-highlight"{% endif %}>
+              <td>{{ row.category }}</td>
+              <td>{{ '%.2f' | format(row.group_a) }}</td>
+              <td>{{ '%.2f' | format(row.group_b) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card prep-rules-card" aria-labelledby="prep-rules-title">
+      <div class="chart-head">
+        <div>
+          <h2 id="prep-rules-title">Three rules for exam day</h2>
+          <p>Small decisions that protect marks across 150 questions.</p>
+        </div>
+      </div>
+      <ol class="prep-rules">
+        <li><strong>Leave nothing blank.</strong> With +1 and −0.25, even an intelligent guess has positive expected value.</li>
+        <li><strong>Average 48 seconds per question.</strong> Do not spend two minutes on one stubborn problem.</li>
+        <li><strong>Easy marks first.</strong> Your strong sections must be finished before the difficult ones.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="card prep-days-card" aria-labelledby="prep-days-title">
+    <div class="chart-head">
+      <div>
+        <h2 id="prep-days-title">Your day-wise plan</h2>
+        <p>Count these days back from your exam date. Each session uses the same timer as the real paper.</p>
+      </div>
+      <a class="btn filled" href="/mock"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start full mock <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+    </div>
+    <div class="prep-days">
+      {% for day in plan.days %}
+      <article class="prep-day">
+        <span class="prep-day-number">Day {{ day.number }}</span>
+        <h3>{{ day.title }}</h3>
+        <ul>
+          {% for task in day.tasks %}<li>{{ task }}</li>{% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="prep-actions">
+      <a class="btn text" href="/mock?ca=1&amp;count=30"><span class="material-symbols-rounded" aria-hidden="true">newspaper</span> CA mock</a>
+      <a class="btn text" href="/analysis"><span class="material-symbols-rounded" aria-hidden="true">insights</span> Full analysis</a>
+      <a class="btn text" href="/results"><span class="material-symbols-rounded" aria-hidden="true">fact_check</span> My results</a>
+    </div>
+  </section>
+</section>
+{% endblock %}

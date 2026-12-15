@@ -22,7 +22,7 @@ import re
 import secrets
 import smtplib
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
@@ -1534,6 +1534,225 @@ def analysis_page(request: Request):
             "timeline": timeline,
             "subjects": subjects,
             "weakest": weakest,
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# Personal preparation plan built from the candidate's own sectional attempts
+# ---------------------------------------------------------------------------
+
+EXAM_DATE = date(2026, 12, 21)
+PREP_TARGET = 112
+
+PREP_BLUEPRINT = [
+    {
+        "name": "Reasoning",
+        "short": "Reasoning",
+        "icon": "psychology",
+        "exam_marks": 60,
+        "target": 46,
+        "focus": "Attempt all 60 questions. Pick easy puzzles first, then return to the long chains — speed matters more than perfection here.",
+    },
+    {
+        "name": "Quantitative Aptitude",
+        "short": "Quantitative Aptitude",
+        "icon": "calculate",
+        "exam_marks": 30,
+        "target": 27,
+        "focus": "Use your maths background for speed: percentages, ratios, averages and data interpretation first. Attempt all 30.",
+    },
+    {
+        "name": "General Awareness and Current Affairs",
+        "short": "General Awareness",
+        "icon": "public",
+        "exam_marks": 30,
+        "target": 15,
+        "focus": "One CA mock daily plus Gujarat static GK, awards, schemes and recent appointments. This is the fastest score to lift.",
+    },
+    {
+        "name": "English",
+        "short": "English",
+        "icon": "language",
+        "exam_marks": 15,
+        "target": 10,
+        "focus": "Eliminate two options before choosing. Revise articles, tenses, voice, narration and common idioms.",
+    },
+    {
+        "name": "Gujarati",
+        "short": "Gujarati",
+        "icon": "language",
+        "exam_marks": 15,
+        "target": 14,
+        "focus": "Your accuracy is already strong — just finish all 15 questions. Revise grammar and commonly confused words.",
+    },
+]
+
+PREP_CUTOFFS = [
+    {"category": "General", "group_a": 118.38, "group_b": 113.88},
+    {"category": "EWS", "group_a": 110.99, "group_b": 103.69},
+    {"category": "SEBC", "group_a": 111.43, "group_b": 106.57},
+    {"category": "SC", "group_a": 110.96, "group_b": 106.04},
+    {"category": "ST", "group_a": 95.08, "group_b": 88.78},
+]
+
+PREP_DAYS = [
+    {
+        "title": "Speed audit",
+        "tasks": [
+            "Take one full 150-question mock in 120 minutes.",
+            "Count blank questions section-wise — the target is zero.",
+            "Run the CA Latest 30-question mock.",
+        ],
+    },
+    {
+        "title": "Fix the big two",
+        "tasks": [
+            "Reasoning: 60 questions in 48 minutes, then review every wrong answer.",
+            "Quant: 30 questions in 24 minutes with a formula sheet beside you.",
+            "CA Latest: 30 questions.",
+        ],
+    },
+    {
+        "title": "Lift weak accuracy",
+        "tasks": [
+            "English: 15 questions in 12 minutes; revise the error patterns.",
+            "General Awareness + CA: 30 questions in 24 minutes.",
+            "Gujarati: 15 questions in 12 minutes; protect your accuracy.",
+        ],
+    },
+    {
+        "title": "Second full mock",
+        "tasks": [
+            "One full mock, strict 120-minute timer, no break.",
+            "Compare with Day 1: attempts first, accuracy second.",
+            "CA Latest: 60 questions in 48 minutes.",
+        ],
+    },
+    {
+        "title": "Exam simulation",
+        "tasks": [
+            "One full mock at the same time as your real exam slot.",
+            "Practice the 'no blanks' rule — guess if you must.",
+            "Revise only your personal error list, no new topics.",
+        ],
+    },
+    {
+        "title": "Light revision",
+        "tasks": [
+            "Formula sheet, CA one-liners and Gujarati grammar only.",
+            "One short 30-question CA mock to stay warm.",
+            "Check admit card, centre and reporting time. Sleep 7–8 hours.",
+        ],
+    },
+]
+
+
+def build_prep_plan(email: str) -> dict[str, Any]:
+    """Turn the candidate's latest sectional mocks into a 150-mark action plan."""
+    try:
+        attempts = list(
+            attempts_col()
+            .find({"email": email, "paper": {"$regex": "^Sectional:"}}, {"_id": 0})
+            .sort("submitted_at", -1)
+            .limit(120)
+        )
+    except Exception:
+        attempts = []
+
+    latest: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
+    for attempt in attempts:
+        sections = attempt.get("sections") or []
+        if not sections:
+            continue
+        entry = sections[0]
+        name = str(entry.get("name") or "").strip()
+        if name and name not in latest:
+            latest[name] = (attempt, entry)
+
+    rows: list[dict[str, Any]] = []
+    for spec in PREP_BLUEPRINT:
+        pair = latest.get(spec["name"])
+        if pair:
+            attempt, entry = pair
+            mock_total = int(entry.get("total") or 0)
+            correct = int(entry.get("correct") or 0)
+            wrong = int(entry.get("wrong") or 0)
+            blank = int(entry.get("unattempted") or 0)
+            score = float(entry.get("score") or 0)
+            attempted = correct + wrong
+            accuracy = round(correct * 100 / attempted, 1) if attempted else 0.0
+            current = round(score / mock_total * spec["exam_marks"], 1) if mock_total else 0.0
+            projected_raw = max(0.0, mock_total * (1.25 * accuracy / 100 - 0.25)) if attempted else 0.0
+            projected_marks = projected_raw / mock_total * spec["exam_marks"] if mock_total else 0.0
+            projected = round(projected_marks, 1)
+            elapsed = int(attempt.get("elapsed_seconds") or 0)
+            pace = round(elapsed / attempted, 1) if attempted else 0.0
+        else:
+            mock_total = correct = wrong = blank = attempted = elapsed = 0
+            score = accuracy = current = projected = projected_marks = pace = 0.0
+
+        if spec["name"] == CA_SECTION:
+            practice_url = "/mock?ca=1&count=30"
+        else:
+            practice_url = "/papers?mode=sectional&section=" + quote_plus(spec["name"])
+
+        rows.append(
+            {
+                **spec,
+                "mock_total": mock_total,
+                "correct": correct,
+                "wrong": wrong,
+                "blank": blank,
+                "attempted": attempted,
+                "score": round(score, 2),
+                "accuracy": accuracy,
+                "current": current,
+                "projected": projected,
+                "projected_marks": projected_marks,
+                "gap": round(max(0.0, spec["target"] - current), 1),
+                "pace": pace,
+                "practice_url": practice_url,
+            }
+        )
+
+    days_left = (EXAM_DATE - datetime.now(IST).date()).days
+    plan_days = PREP_DAYS[: max(1, min(len(PREP_DAYS), days_left if days_left > 0 else 1))]
+    ranked = sorted((row for row in rows if row["mock_total"]), key=lambda row: row["accuracy"], reverse=True)
+    strengths = [row["short"] for row in ranked[:3]]
+    watchlist = [row["short"] for row in reversed(ranked[-2:])]
+
+    return {
+        "has_data": bool(ranked),
+        "rows": rows,
+        "current_total": round(sum(row["current"] for row in rows), 1),
+        "projected_total": round(sum(row["projected_marks"] for row in rows), 1),
+        "blank_total": sum(row["blank"] for row in rows),
+        "target_total": PREP_TARGET,
+        "days_left": days_left,
+        "days": [
+            {"number": index, **day} for index, day in enumerate(plan_days, start=1)
+        ],
+        "strengths": strengths,
+        "watchlist": watchlist,
+        "cutoffs": PREP_CUTOFFS,
+        "exam_date": EXAM_DATE.strftime("%d %b %Y"),
+    }
+
+
+@app.get("/prep-plan", response_class=HTMLResponse)
+def prep_plan_page(request: Request):
+    """Personal, auth-gated revision plan based on the candidate's own mocks."""
+    current = get_current_user(request)
+    if not current:
+        return RedirectResponse("/login", status_code=302)
+    return templates.TemplateResponse(
+        request=request,
+        name="prep_plan.html",
+        context={
+            "active_page": "prep",
+            "current_user": current,
+            "plan": build_prep_plan(current["email"]),
         },
     )
 
