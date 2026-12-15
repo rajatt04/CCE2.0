@@ -4,20 +4,27 @@
 
   var body = document.body;
   var isMock = body.dataset.mock === "1";
+  var isCa = body.dataset.ca === "1";
   var sectionName = body.dataset.section || "";
   var questionCount = body.dataset.count || "";
-  var isSectional = isMock && !!sectionName;
+  var isSectional = isMock && !!sectionName && !isCa;
   var paperNumber = Number(body.dataset.paper || 0);
   if (!isMock && !paperNumber) return;
-  var paperLabel = isSectional
-    ? sectionName + " Sectional Mock"
-    : (isMock ? "Full Mock" : "Paper " + paperNumber);
-  var apiBase = isSectional
-    ? "/api/mock?section=" + encodeURIComponent(sectionName) + "&count=" + encodeURIComponent(questionCount)
-    : (isMock ? "/api/mock" : "/api/papers/" + paperNumber);
-  var submitBase = isSectional
-    ? "/api/mock/submit?section=" + encodeURIComponent(sectionName)
-    : (isMock ? "/api/mock/submit" : apiBase + "/submit");
+  var paperLabel = isCa
+    ? "CA Latest Mock"
+    : (isSectional
+      ? sectionName + " Sectional Mock"
+      : (isMock ? "Full Mock" : "Paper " + paperNumber));
+  var apiBase = isCa
+    ? "/api/ca-mock?count=" + encodeURIComponent(questionCount)
+    : (isSectional
+      ? "/api/mock?section=" + encodeURIComponent(sectionName) + "&count=" + encodeURIComponent(questionCount)
+      : (isMock ? "/api/mock" : "/api/papers/" + paperNumber));
+  var submitBase = isCa
+    ? "/api/ca-mock/submit"
+    : (isSectional
+      ? "/api/mock/submit?section=" + encodeURIComponent(sectionName)
+      : (isMock ? "/api/mock/submit" : apiBase + "/submit"));
 
   var el = {
     loading: document.getElementById("loading-state"),

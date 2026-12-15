@@ -40,6 +40,8 @@ from pymongo.collection import Collection
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 
+from web.ca_notes import CA_PAPER, CA_SECTION, load_ca_documents
+
 WEB_DIR = Path(__file__).resolve().parent
 ROOT_DIR = WEB_DIR.parent
 ENV_FILE = ROOT_DIR / "atlas-credentials.env"
@@ -569,38 +571,57 @@ def test_page(request: Request, number: int):
 
 
 @app.get("/mock", response_class=HTMLResponse)
-def mock_test_page(request: Request, section: str = "", count: int | None = None):
+def mock_test_page(
+    request: Request, section: str = "", count: int | None = None, ca: str = ""
+):
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
-    spec = get_sectional_spec(section) if section else None
-    if section and spec is None:
+    is_ca = str(ca or "").lower() in {"1", "true", "yes"}
+    spec = get_sectional_spec(section) if section and not is_ca else None
+    if section and not is_ca and spec is None:
         return RedirectResponse("/papers?mode=sectional", status_code=302)
-    if spec:
+    if is_ca:
+        wanted = clamp_question_count(count, 30, available_ca_questions())
+    elif spec:
         available = available_section_questions(spec["name"], spec["question_count"])
         wanted = clamp_question_count(count, spec["question_count"], available)
+    else:
+        wanted = 150
     paper = (
         {
-            "paper": "Sectional Mock",
+            "paper": "CA Latest Mock",
             "total_questions": wanted,
             "total_marks": wanted,
-            "section": spec["name"],
+            "section": CA_SECTION,
         }
-        if spec
-        else {"paper": "Random Mock", "total_questions": 150, "total_marks": 150}
+        if is_ca
+        else (
+            {
+                "paper": "Sectional Mock",
+                "total_questions": wanted,
+                "total_marks": wanted,
+                "section": spec["name"],
+            }
+            if spec
+            else {"paper": "Random Mock", "total_questions": 150, "total_marks": 150}
+        )
     )
     return templates.TemplateResponse(
         request=request,
         name="test.html",
         context={
             "paper": paper,
-            "duration_seconds": section_duration_minutes(wanted) * 60 if spec else DURATION_SECONDS,
+            "duration_seconds": section_duration_minutes(wanted)
+            if (is_ca or spec)
+            else DURATION_SECONDS,
             "active_page": "papers",
             "current_user": current,
             "is_mock": True,
+            "is_ca": is_ca,
             "is_sectional": bool(spec),
             "section_name": spec["name"] if spec else "",
-            "question_count": wanted if spec else 150,
+            "question_count": wanted if (is_ca or spec) else 150,
         },
     )
 
@@ -1352,10 +1373,15 @@ def result_detail_page(request: Request, attempt_id: str):
             )
 
         if attempt["is_sectional"]:
-            section_name = str(attempt.get("paper") or "").split(":", 1)[-1].strip()
-            if section_name:
-                retake_url = "/papers?mode=sectional&section=" + quote_plus(section_name)
+            paper_label = str(attempt.get("paper") or "")
+            if paper_label == "Sectional: CA Latest":
+                retake_url = "/mock?ca=1&count=" + str(int(attempt.get("total") or 30))
                 practice_url = retake_url
+            else:
+                section_name = paper_label.split(":", 1)[-1].strip()
+                if section_name:
+                    retake_url = "/papers?mode=sectional&section=" + quote_plus(section_name)
+                    practice_url = retake_url
         if counts["wrong"]:
             weakest = _weakest_section_row(section_rows, subject_order)
             if weakest:
@@ -1373,10 +1399,15 @@ def result_detail_page(request: Request, attempt_id: str):
                 }
             )
         if attempt["is_sectional"]:
-            section_name = str(attempt.get("paper") or "").split(":", 1)[-1].strip()
-            if section_name:
-                retake_url = "/papers?mode=sectional&section=" + quote_plus(section_name)
+            paper_label = str(attempt.get("paper") or "")
+            if paper_label == "Sectional: CA Latest":
+                retake_url = "/mock?ca=1&count=" + str(int(attempt.get("total") or 30))
                 practice_url = retake_url
+            else:
+                section_name = paper_label.split(":", 1)[-1].strip()
+                if section_name:
+                    retake_url = "/papers?mode=sectional&section=" + quote_plus(section_name)
+                    practice_url = retake_url
 
     return templates.TemplateResponse(
         request=request,
@@ -1507,206 +1538,22 @@ def analysis_page(request: Request):
     )
 
 
-# ---------------------------------------------------------------------------
-# CA Latest — monthly current-affairs notes (Markdown files in data/)
-# ---------------------------------------------------------------------------
-
-_MONTH_NUMBERS = {
-    name.lower(): number
-    for number, name in enumerate(
-        (
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December",
-        ),
-        start=1,
-    )
-}
-_MONTH_NAMES = {
-    number: name
-    for number, name in enumerate(
-        (
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December",
-        ),
-        start=1,
-    )
-}
-_CA_BULLET_RE = re.compile(r"^[*•\-]\s+(.*)$")
-_CA_NUMBER_RE = re.compile(r"^\d+\.\s+(.*)$")
-_CA_SEPARATOR_RE = re.compile(r"^:?-{3,}:?$")
-
-
-def _ca_slug(value: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
-    return slug or "notes"
-
-
-def _ca_inline(text: str) -> str:
-    """Escape raw HTML, then render the small Markdown subset used in notes."""
-    value = html.escape(text.strip())
-    value = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", value)
-    value = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", value)
-    value = re.sub(r"`([^`]+)`", r"<code>\1</code>", value)
-    return value
-
-
-def _ca_render_markdown(lines: list[str]) -> tuple[str, int]:
-    """Render bullets, sub-bullets, headings and tables from a notes section."""
-    parts: list[str] = []
-    paragraph: list[str] = []
-    list_tag: str | None = None
-    note_count = 0
-    index = 0
-
-    def flush_paragraph() -> None:
-        nonlocal paragraph
-        if paragraph:
-            parts.append(f"<p>{_ca_inline(' '.join(paragraph))}</p>")
-            paragraph = []
-
-    def close_list() -> None:
-        nonlocal list_tag
-        if list_tag:
-            parts.append(f"</{list_tag}>")
-            list_tag = None
-
-    while index < len(lines):
-        raw = lines[index].rstrip()
-        stripped = raw.strip()
-        if not stripped or stripped == "---":
-            flush_paragraph()
-            close_list()
-            index += 1
-            continue
-        if stripped.startswith("|"):
-            flush_paragraph()
-            close_list()
-            rows: list[list[str]] = []
-            while index < len(lines) and lines[index].strip().startswith("|"):
-                rows.append(
-                    [cell.strip() for cell in lines[index].strip().strip("|").split("|")]
-                )
-                index += 1
-            header = rows[0]
-            divider = rows[1] if len(rows) > 1 else []
-            has_divider = bool(divider) and all(
-                _CA_SEPARATOR_RE.fullmatch(cell.replace(" ", "")) for cell in divider
-            )
-            body_rows = rows[2:] if has_divider else rows[1:]
-            head_html = "".join(f"<th>{_ca_inline(cell)}</th>" for cell in header)
-            body_html = "".join(
-                "<tr>" + "".join(f"<td>{_ca_inline(cell)}</td>" for cell in row) + "</tr>"
-                for row in body_rows
-            )
-            parts.append(
-                '<div class="ca-table-wrap"><table><thead><tr>'
-                + head_html
-                + "</tr></thead><tbody>"
-                + body_html
-                + "</tbody></table></div>"
-            )
-            continue
-        bullet = _CA_BULLET_RE.match(stripped)
-        numbered = _CA_NUMBER_RE.match(stripped)
-        if bullet or numbered:
-            note_count += 1
-            flush_paragraph()
-            tag = "ol" if numbered else "ul"
-            content = (numbered or bullet).group(1)
-            depth = min((len(raw) - len(raw.lstrip())) // 2, 2)
-            if list_tag != tag:
-                close_list()
-                parts.append(f'<{tag} class="ca-list">')
-                list_tag = tag
-            depth_class = f' class="ca-depth-{depth}"' if depth else ""
-            parts.append(f"<li{depth_class}>{_ca_inline(content)}</li>")
-            index += 1
-            continue
-        if stripped.startswith("### "):
-            flush_paragraph()
-            close_list()
-            parts.append(f'<h4 class="ca-subhead">{_ca_inline(stripped[4:])}</h4>')
-            index += 1
-            continue
-        paragraph.append(stripped)
-        index += 1
-    flush_paragraph()
-    close_list()
-    return "".join(parts), note_count
-
-
-def _load_current_affairs_notes() -> list[dict[str, Any]]:
-    """Read every monthly notes Markdown file and group it PDF-wise."""
-    data_dir = ROOT_DIR / "data"
-    if not data_dir.is_dir():
-        return []
-    docs: list[dict[str, Any]] = []
-    for path in sorted(data_dir.glob("*.md")):
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            continue
-        match = re.search(r"^\s*#\s+([A-Za-z]+)\s+(\d{4})", text, re.I)
-        if not match:
-            match = re.search(r"([A-Za-z]+)[_-](\d{4})", path.name, re.I)
-        if not match:
-            continue
-        month = _MONTH_NUMBERS.get(match.group(1).lower())
-        if not month:
-            continue
-        year = int(match.group(2))
-
-        sections: list[dict[str, str]] = []
-        current_title = ""
-        current_slug = ""
-        body: list[str] = []
-
-        def flush_section() -> None:
-            nonlocal body, current_title, current_slug
-            if not current_title:
-                return
-            rendered, _ = _ca_render_markdown(body)
-            if rendered:
-                sections.append(
-                    {"title": current_title, "slug": current_slug, "html": rendered}
-                )
-            body = []
-
-        for line in text.splitlines():
-            if line.startswith("## "):
-                flush_section()
-                current_title = line[3:].strip()
-                current_slug = _ca_slug(current_title)
-                continue
-            if current_title:
-                body.append(line)
-        flush_section()
-        if not sections:
-            continue
-
-        month_name = _MONTH_NAMES[month]
-        docs.append(
-            {
-                "label": f"{month_name} {year}",
-                "month": month,
-                "year": year,
-                "anchor": f"{month_name.lower()}-{year}",
-                "source": path.name,
-                "sections": sections,
-                "note_count": sum(section["html"].count("<li") for section in sections),
-            }
+def available_ca_questions() -> int:
+    try:
+        return int(
+            questions_col().count_documents({"section": CA_SECTION, "status": "active"})
         )
-    docs.sort(key=lambda doc: (doc["year"], doc["month"]), reverse=True)
-    return docs
+    except Exception:
+        return 0
 
 
 @app.get("/ca-latest", response_class=HTMLResponse)
 def ca_latest_page(request: Request):
-    """All PDF-wise important notes, newest month first."""
+    """All PDF-wise important notes, newest month first, plus the CA mock."""
     current = get_current_user(request)
     if not current:
         return RedirectResponse("/login", status_code=302)
-    docs = _load_current_affairs_notes()
+    docs = load_ca_documents(ROOT_DIR / "data")
     return templates.TemplateResponse(
         request=request,
         name="ca_latest.html",
@@ -1715,6 +1562,7 @@ def ca_latest_page(request: Request):
             "current_user": current,
             "docs": docs,
             "total_notes": sum(doc["note_count"] for doc in docs),
+            "ca_question_count": available_ca_questions(),
         },
     )
 
@@ -1996,6 +1844,8 @@ def attempt_title(paper: Any) -> str:
     value = str(paper or "")
     if value == "Random":
         return "Full Mock"
+    if value == "Sectional: CA Latest":
+        return "CA Latest Mock"
     if value.startswith("Sectional:"):
         return value
     return f"Paper {value}"
@@ -2156,6 +2006,69 @@ def _save_attempt(
         attempts_col().insert_one(doc)
     except Exception:
         pass
+
+
+@app.get("/api/ca-mock")
+def api_ca_mock(count: int | None = None):
+    """Timed CA Latest mock drawn only from the generated CA question bank."""
+    projection = {"_id": 0}
+    for field in ANSWER_FIELDS:
+        projection[field] = 0
+    available = available_ca_questions()
+    wanted = clamp_question_count(count, 30, available)
+    docs = list(
+        questions_col().aggregate(
+            [
+                {"$match": {"section": CA_SECTION, "status": "active"}},
+                {"$sample": {"size": wanted}},
+                {"$project": projection},
+            ]
+        )
+    )
+    return {
+        "paper": "ca",
+        "mock": True,
+        "exam": "GSSSB CCE Tier-1 — CA Latest Mock",
+        "questionCount": wanted,
+        "languages": ["en"],
+        "totalQuestions": len(docs),
+        "activeQuestions": len(docs),
+        "ignoredQuestions": 0,
+        "durationSeconds": section_duration_minutes(len(docs)) * 60,
+        "sections": [
+            {
+                "name": CA_SECTION,
+                "marks": len(docs),
+                "question_count": len(docs),
+                "questions": docs,
+            }
+        ],
+    }
+
+
+@app.post("/api/ca-mock/submit")
+def submit_ca_mock(payload: MockSubmitPayload, request: Request):
+    ids = list(dict.fromkeys(payload.question_ids or list(payload.answers.keys())))
+    if not ids:
+        raise HTTPException(status_code=400, detail="No questions to score.")
+    questions = list(
+        questions_col().find({"question_id": {"$in": ids}, "section": CA_SECTION})
+    )
+    review, sections, totals = _score_questions(questions, payload.answers)
+    _save_attempt(
+        request,
+        "Sectional: CA Latest",
+        totals,
+        payload.elapsed_seconds,
+        details=build_attempt_details(questions, review, payload.marked),
+        sections=sections,
+    )
+    return {
+        "paper": "ca",
+        "elapsedSeconds": payload.elapsed_seconds,
+        "result": {**totals, "sections": sections},
+        "review": review,
+    }
 
 
 @app.get("/api/mock")

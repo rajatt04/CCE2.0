@@ -18,6 +18,23 @@
     </div>
   </header>
 
+  {% if ca_question_count %}
+  <section class="card ca-mock-card" aria-labelledby="ca-mock-title">
+    <div class="ca-mock-copy">
+      <span class="ca-mock-icon" aria-hidden="true"><span class="material-symbols-rounded">quiz</span></span>
+      <div>
+        <span class="ca-month-kicker">Timed practice</span>
+        <h2 id="ca-mock-title">CA Latest Mock</h2>
+        <p>{{ ca_question_count }} MCQs from these notes · +1 for a correct answer, −0.25 for a wrong one · 48 seconds per question.</p>
+      </div>
+    </div>
+    <div class="ca-mock-actions">
+      <a class="btn filled" href="/mock?ca=1&amp;count=30"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Start 30-question mock</a>
+      <a class="btn text" href="/mock?ca=1&amp;count=60">Try 60 questions <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+    </div>
+  </section>
+  {% endif %}
+
   {% if docs %}
   <nav class="ca-jump" aria-label="Jump to a month">
     {% for doc in docs %}

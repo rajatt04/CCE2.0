@@ -16,6 +16,7 @@ data/
 !data/
 data/*
 !data/*_Current_Affairs.md
+!data/new.md
 cloudinary_urls.json
 
 # ---------------------------------------------------------------------------

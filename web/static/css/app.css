@@ -5530,6 +5530,65 @@ button.sectional-card {
   color: var(--md-sys-color-primary);
 }
 
+.ca-mock-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 22px 24px;
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 32%, var(--md-sys-color-outline-variant));
+  background: linear-gradient(
+    120deg,
+    var(--md-sys-color-surface),
+    color-mix(in srgb, var(--md-sys-color-primary-container) 48%, var(--md-sys-color-surface))
+  );
+}
+
+.ca-mock-copy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 260px;
+}
+
+.ca-mock-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.ca-mock-icon .material-symbols-rounded {
+  font-size: 25px;
+}
+
+.ca-mock-card h2 {
+  margin: 3px 0 5px;
+  font-family: var(--font-heading);
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.ca-mock-card p {
+  max-width: 560px;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}
+
+.ca-mock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .ca-jump {
   display: flex;
   flex-wrap: wrap;
@@ -6819,6 +6878,19 @@ span.qa-section {
   .ca-jump a {
     flex: 1 1 auto;
     text-align: center;
+  }
+
+  .ca-mock-card {
+    padding: 18px 16px;
+  }
+
+  .ca-mock-actions {
+    width: 100%;
+  }
+
+  .ca-mock-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .results-grid {
